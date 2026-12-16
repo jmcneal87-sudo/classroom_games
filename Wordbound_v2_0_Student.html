@@ -1,0 +1,2158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wordbound</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0d1020;color:#f6e9cc;font:16px system-ui,-apple-system,sans-serif;user-select:none}
+button{font:inherit;color:inherit;background:linear-gradient(#34445f,#20283e);border:1px solid #71819d;border-radius:10px;padding:10px 16px;cursor:pointer;transition:filter .12s,transform .12s}
+button:hover:not(:disabled){filter:brightness(1.3);transform:translateY(-2px)}
+button:active:not(:disabled){transform:translateY(0)}
+button:disabled{opacity:.42;cursor:not-allowed}
+header{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 14px;background:#161a30;border-bottom:2px solid #6b5638;position:sticky;top:0;z-index:20}
+main{max-width:1060px;margin:auto;padding:18px}
+.brand{display:inline-flex;align-items:center;gap:6px;font-weight:800;letter-spacing:.5px;color:#ffd36a;margin-right:4px}
+.hero{text-align:center;position:relative;overflow:hidden;padding:38px 16px 42px;background:radial-gradient(ellipse at 50% 10%,#3d3b68,#15162b 70%);border:2px solid #a88b51;border-radius:20px;box-shadow:0 12px 36px #0008}
+h1{font:bold clamp(40px,8vw,86px) Georgia,serif;margin:6px 0 8px;color:#ffe1a0;text-shadow:0 4px #754521,0 0 28px #f7ae4d}
+h2{font-family:Georgia,serif;color:#ffda90;margin:14px 0 10px}
+h3{margin:8px 0 6px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:14px}
+.card{background:#1c2238;border:1px solid #4e5a78;border-radius:14px;padding:15px;box-shadow:0 4px 16px #0004}
+.card.locked{opacity:.72;border-color:#3a4158;background:#171b2c}
+.gold{color:#ffd36a}
+.rainbow{animation:rain 2.4s linear infinite;background:linear-gradient(90deg,#ff6688,#ffd86a,#72f9a0,#70d9ff,#c88aff,#ff6688);background-size:200%;color:#171529;font-weight:700;box-shadow:0 0 18px #b57cff88;border-color:#fff6}
+@keyframes rain{to{background-position:200%}}
+.bar{height:12px;background:#090d17;border-radius:8px;overflow:hidden;border:1px solid #303952}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#e44b64,#ff9c7a);transition:width .25s}
+.stage{position:relative;border:2px solid #8a7551;border-radius:16px;overflow:hidden;background:#0a0e18;box-shadow:0 8px 26px #0007}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+.sprite-img{image-rendering:pixelated;image-rendering:crisp-edges;vertical-align:middle}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.answers button{text-align:left;min-height:54px;line-height:1.3}
+.good{color:#82ffad}
+.bad{color:#ff8995}
+.small{font-size:13px;color:#b7bdd1}
+.star{font-size:20px;font-weight:700}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#feedback{min-height:44px;margin-top:10px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;background:#2a3350;border:1px solid #59678c;color:#dbe4ff}
+.debug-bar{margin-top:14px;padding:10px;border:1px dashed #d99b43;border-radius:12px;background:#2a201688;display:inline-flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.inv{background:#292420;padding:14px;border:2px solid #a88b55;border-radius:12px}
+.paper{height:205px;position:relative;background:radial-gradient(#4a453f,#1e1c1b);border:1px solid #887653;border-radius:10px;overflow:hidden}
+.paper-hero{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:132px;height:132px;pointer-events:none}
+.slot{position:absolute;width:30%;min-height:82px;background:#2a1f1a;border:1px solid #ad9365;padding:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.slot.weapon{left:3%;top:58px}
+.slot.armor{left:35%;top:114px}
+.slot.accessory{right:3%;top:58px}
+.slot small,.item small{display:block;font-size:10px;line-height:1.15;text-align:center}
+.bag{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(5,50px);gap:2px;background:#181411;padding:3px;border-radius:6px}
+.bag button{padding:2px;border-radius:4px;min-width:0}
+.cell{background:#322a23;border:1px solid #5d4c38}
+.item{z-index:1;background:#3a4152;border:1px solid #b59e72;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.item.chosen{outline:2px solid #ffd36a;z-index:2;filter:brightness(1.2)}
+.trapflash{position:fixed;inset:0;z-index:1000;pointer-events:none;display:grid;place-items:center;background:#e0000055;animation:trapfade 1.6s forwards}
+.trapflash strong{font-size:clamp(22px,5vw,44px);color:#fff;background:#4a0809dd;padding:16px 24px;border:2px solid #ff7777;border-radius:12px;text-shadow:0 2px 4px #000}
+@keyframes trapfade{0%{opacity:1}65%{opacity:1}100%{opacity:0}}
+.dpad{display:none;grid-template-columns:repeat(3,48px);grid-template-rows:repeat(2,44px);gap:6px;justify-content:center;margin-top:10px}
+.dpad button{padding:0;font-weight:700;font-size:18px}
+.armory-icon{width:100%;height:96px;border-radius:10px;background:#121728;border:1px solid #3c4663;margin-bottom:8px}
+@media(max-width:760px){.dpad{display:grid}}
+@media(max-width:550px){main{padding:8px}.answers{grid-template-columns:1fr}header button{padding:7px 10px;font-size:14px}}
+</style>
+</head>
+<body>
+<header>
+  <span class=brand id=brandLogo></span>
+  <button onclick=home()>Title</button>
+  <button onclick=campaign()>Dungeons</button>
+  <button onclick=shop()>Armory</button>
+  <button onclick=stats()>Records</button>
+  <button onclick=toggleSound() id=sound>Sound: off</button>
+  <button onclick=full() title="Fullscreen">⛶</button>
+  <span id=wallet style="margin-left:auto;font-weight:700" class=gold></span>
+</header>
+<main id=main></main>
+<script>
+const DEBUG = false;
+
+// ============================================================
+// QUESTION BANK (8 Realms: 6 Core ELA + Hall of Wisdom W&W G4 + Mixed)
+// Format: [question, correctAnswer, distractor1, distractor2, distractor3]
+// ============================================================
+const BANK = [
+  // 0: Whispering Woods — Prefixes
+  [
+    ["What does un- mean in unhappy?", "not", "again", "before", "too much"],
+    ["What does re- mean in rewrite?", "again", "not", "under", "after"],
+    ["What does pre- mean in preview?", "before", "after", "wrong", "together"],
+    ["What does mis- mean in misread?", "wrongly", "again", "before", "below"],
+    ["What does dis- mean in disagree?", "not", "again", "above", "between"],
+    ["What does sub- mean in submarine?", "under", "over", "before", "again"],
+    ["What does inter- mean in international?", "between", "under", "not", "after"],
+    ["What does over- mean in overcook?", "too much", "too little", "again", "before"],
+    ["What does non- mean in nonfiction?", "not", "again", "many", "under"],
+    ["What does bi- mean in bicycle?", "two", "three", "one", "four"],
+    ["What does tri- mean in triangle?", "three", "two", "four", "one"],
+    ["What does semi- mean in semicircle?", "half", "double", "three", "whole"],
+    ["In Greek myths, what does im- mean in immortal?", "not", "inside", "before", "many"],
+    ["In The Redcoats Are Coming, what does in- mean in independent?", "not", "again", "under", "between"],
+    ["What does un- mean in unpredictable, like extreme mountain weather?", "not", "always", "before", "below"]
+  ],
+  // 1: Forgotten Crypt — Suffixes
+  [
+    ["What does the suffix -ful mean in hopeful?", "full of", "without", "again", "before"],
+    ["What does the suffix -less mean in fearless?", "without", "full of", "more", "before"],
+    ["What does the suffix -er mean in teacher?", "person who", "place where", "without", "full of"],
+    ["What does the suffix -able mean in washable?", "can be", "cannot be", "before", "again"],
+    ["What does the suffix -ly mean in slowly?", "in a way", "without", "person who", "before"],
+    ["What does the suffix -ness mean in kindness?", "state of being", "person who", "again", "under"],
+    ["What does the suffix -ment mean in enjoyment?", "result or action", "without", "before", "person who"],
+    ["What does the suffix -est mean in tallest?", "most", "less", "again", "two"],
+    ["What does the suffix -ish mean in greenish?", "somewhat", "never", "most", "before"],
+    ["What does the suffix -ous mean in dangerous?", "full of", "without", "again", "person who"],
+    ["What does the suffix -ist mean in artist?", "person who", "place where", "not", "before"],
+    ["What does the suffix -hood mean in childhood?", "state or period", "person who", "again", "without"],
+    ["What does the suffix -ist mean in Loyalist (from the Revolutionary War)?", "a person who supports", "without", "full of", "before"],
+    ["What does the suffix -ful mean in resourceful (a key survival trait in Hatchet)?", "full of", "without", "opposite of", "before"],
+    ["What does the suffix -less mean in relentless?", "without stopping", "full of rest", "before", "person who"]
+  ],
+  // 2: Ancient Ruins — Greek & Latin Roots
+  [
+    ["What does the root bio mean in biology?", "life", "water", "earth", "sound"],
+    ["What does the root geo mean in geography?", "earth", "light", "life", "time"],
+    ["What does the root tele mean in telephone?", "far", "near", "water", "write"],
+    ["What does the root phon mean in telephone?", "sound", "light", "earth", "small"],
+    ["What does the root photo mean in photograph?", "light", "sound", "water", "time"],
+    ["What does the root graph mean in autograph?", "write", "hear", "carry", "see"],
+    ["What does the root port mean in transport?", "carry", "write", "see", "break"],
+    ["What does the root spect mean in inspect?", "look", "hear", "carry", "water"],
+    ["What does the root aqua mean in aquarium?", "water", "fire", "earth", "air"],
+    ["What does the root micro mean in microscope?", "small", "large", "far", "fast"],
+    ["What does the root auto mean in autobiography?", "self", "other", "water", "earth"],
+    ["What does the root chron mean in chronology?", "time", "sound", "light", "life"],
+    ["What does the root circ mean in circulatory system?", "ring or around", "stop", "heat", "light"],
+    ["What does the root spect mean in perspective (seeing another side)?", "look or see", "write", "carry", "sound"],
+    ["What does the root mort mean in mortal (from Greek myths)?", "death", "sky", "strength", "water"]
+  ],
+  // 3: Crystal Caverns — Synonyms & Antonyms (with W&W G4 Vocab)
+  [
+    ["Synonym of enormous", "huge", "tiny", "quiet", "empty"],
+    ["Antonym of ancient", "modern", "old", "historic", "early"],
+    ["Synonym of rapid", "quick", "slow", "weak", "late"],
+    ["Antonym of scarce", "plentiful", "rare", "small", "missing"],
+    ["Synonym of cautious", "careful", "reckless", "loud", "sleepy"],
+    ["Antonym of generous", "stingy", "kind", "helpful", "friendly"],
+    ["Synonym of sturdy", "strong", "fragile", "thin", "soft"],
+    ["Antonym of expand", "shrink", "grow", "stretch", "spread"],
+    ["Synonym of joyful", "delighted", "angry", "tired", "worried"],
+    ["Antonym of timid", "bold", "shy", "quiet", "nervous"],
+    ["Synonym of observe", "watch", "ignore", "hide", "forget"],
+    ["Antonym of arrive", "depart", "enter", "reach", "appear"],
+    ["Synonym of compassionate (having a great heart)", "caring", "selfish", "careless", "frightened"],
+    ["Antonym of literal (exact meaning)", "figurative", "factual", "simple", "honest"],
+    ["Synonym of resilient (bouncing back in extreme settings)", "tough and adaptable", "fragile", "helpless", "tired"],
+    ["Antonym of liberty (freedom)", "tyranny", "justice", "courage", "peace"],
+    ["Synonym of humility (the opposite of hubris in myths)", "modesty", "pride", "anger", "greed"]
+  ],
+  // 4: Enchanted Library — Context Clues (with W&W G4 Vocab)
+  [
+    ["The arid desert had almost no rain. What does arid mean?", "dry", "cold", "crowded", "wet"],
+    ["Mia was famished after skipping lunch. What does famished mean?", "very hungry", "very tired", "very cold", "very happy"],
+    ["The fragile vase broke easily. What does fragile mean?", "easily broken", "very heavy", "brightly colored", "very old"],
+    ["The trail was steep, so we climbed slowly. What does steep mean?", "sharply sloped", "flat", "wide", "smooth"],
+    ["The puppy was reluctant to enter the noisy room. What does reluctant mean?", "unwilling", "excited", "unable to hear", "hungry"],
+    ["The room was dim, so we turned on a lamp. What does dim mean?", "not bright", "very hot", "very large", "noisy"],
+    ["The hikers sought shelter from the storm. What does shelter mean?", "protection", "food", "a map", "a game"],
+    ["The crowd dispersed and went home. What does dispersed mean?", "spread out", "gathered", "cheered", "waited"],
+    ["The lake was tranquil, without a ripple. What does tranquil mean?", "calm", "deep", "dirty", "frozen"],
+    ["The instructions were precise, with exact measurements. What does precise mean?", "exact", "confusing", "long", "incorrect"],
+    ["The enormous whale dwarfed the small boat. What does dwarfed mean?", "made look small", "pushed away", "hid", "followed"],
+    ["The team persevered despite many setbacks. What does persevered mean?", "kept trying", "gave up", "forgot", "celebrated"],
+    ["High in the mountains, the thin air at that altitude made breathing harder. What does altitude mean?", "height above sea level", "cold rain", "a rocky path", "wild animals"],
+    ["Colonists staged a boycott and refused to buy British tea. What does boycott mean?", "refusing to buy as a protest", "a celebration", "a sea voyage", "a winter storm"],
+    ["Her empathy helped her understand how her lonely classmate felt. What does empathy mean?", "understanding another's feelings", "forgetting a promise", "winning a race", "feeling bored"],
+    ["The hero's hubris—his foolish pride—led to his downfall. What does hubris mean?", "excessive pride", "great kindness", "quiet wisdom", "deep fear"]
+  ],
+  // 5: Dragon's Keep — Figurative Language (with W&W G4 Texts)
+  [
+    ["Her smile was as bright as the sun. What is this?", "simile", "metaphor", "idiom", "literal statement"],
+    ["The classroom was a zoo. What is this?", "metaphor", "simile", "literal statement", "proverb"],
+    ["Break a leg! What does this idiom mean?", "good luck", "hurt yourself", "run fast", "sit down"],
+    ["It is raining cats and dogs. What does this mean?", "raining heavily", "animals are falling", "it is sunny", "it is snowing"],
+    ["He is a walking dictionary. What does this mean?", "he knows many words", "he is a book", "he walks slowly", "he cannot read"],
+    ["As quiet as a mouse is an example of what?", "simile", "metaphor", "proverb", "literal statement"],
+    ["A piece of cake means what?", "very easy", "very expensive", "very difficult", "very loud"],
+    ["The wind whispered through the trees. What is this?", "personification", "literal statement", "simile", "proverb"],
+    ["Time flies when you are having fun. What does this mean?", "time seems to pass quickly", "clocks fly", "time stops", "fun takes forever"],
+    ["Actions speak louder than words. What does this mean?", "what you do matters more", "shout loudly", "never speak", "words are useless"],
+    ["She has a heart of gold. What does this mean?", "she is very kind", "she is made of metal", "she is rich", "she is angry"],
+    ["Do not count your chickens before they hatch. What does this mean?", "do not assume success too early", "never count animals", "avoid eggs", "always hurry"],
+    ["Saying someone has a 'great heart' because they are brave and kind is what kind of language?", "figurative", "literal", "scientific", "rhyming"],
+    ["In Greek mythology, calling a hidden weakness someone's 'Achilles' heel' is an example of what?", "allusion", "simile", "onomatopoeia", "literal fact"],
+    ["'Don't judge a man until you've walked two moons in his moccasins' (Walk Two Moons) teaches what?", "understand someone's experiences before judging", "always wear soft shoes", "travel only at night", "count the days in a month"]
+  ],
+  // 6: Hall of Wisdom — Wit & Wisdom 4th Grade (Core Texts & Assessment Vocab)
+  [
+    // Module 1: A Great Heart
+    ["In 'The Circulatory Story', what is the literal job of the heart?", "pump blood and oxygen through the body", "store memories", "digest food", "send nerve signals"],
+    ["In Module 1 (A Great Heart), what does having a 'figurative' great heart mean?", "showing courage, kindness, and compassion", "having a physically huge organ", "running faster than everyone", "never feeling sad"],
+    ["In 'Love That Dog', how does writing poetry help Jack?", "it helps him express grief over his dog Sky and find his voice", "it helps him win a spelling bee", "it teaches him how to train dogs", "it gets him out of homework"],
+    ["In 'The Circulatory Story', what are the upper and lower chambers of the heart called?", "atria and ventricles", "veins and bones", "lungs and ribs", "muscles and tendons"],
+    ["In 'The Circulatory Story', which part of blood helps clot a cut to stop bleeding?", "platelets", "oxygen", "stanzas", "arteries"],
+    ["In poetry (like 'Love That Dog'), what is a group of lines separated by a space called?", "a stanza", "a chapter", "a glossary", "a caption"],
+    // Module 2: Extreme Settings
+    ["What central lesson does Brian learn in 'Hatchet'?", "resourcefulness and perseverance help people survive harsh settings", "wilderness animals are easy to tame", "technology is the only way to survive", "never travel in summer"],
+    ["In 'Hatchet', what does the wilderness setting force Brian to do?", "adapt, observe carefully, and stay calm under pressure", "give up and wait for rescue", "build a brick house", "forget about home"],
+    ["In 'Mountains' by Seymour Simon, how are many mountains formed?", "movement of Earth's tectonic plates pushing crust upward", "giant storms piling up sand", "trees growing on hills", "ocean waves freezing"],
+    ["In Ray Bradbury's 'All Summer in a Day', what does the story teach about how isolation and jealousy affect people?", "cruelty and exclusion deeply hurt others when we lack empathy", "living on Venus is always fun", "rain is better than sunshine", "locking doors keeps people safe"],
+    ["In Module 2 (Extreme Settings), what does the assessment word 'erosion' mean?", "the wearing away of rock or soil by wind, water, or ice", "the sudden eruption of a volcano", "building a shelter in snow", "climbing to a mountain peak"],
+    ["In survival texts, why is 'shelter' one of the highest priorities in an extreme setting?", "it protects the body from deadly heat, cold, and weather", "it is easier to find than air", "it replaces the need for water", "it attracts wild animals"],
+    // Module 3: The Redcoats Are Coming!
+    ["What is the big idea of 'George vs. George'?", "history looks different depending on which side's perspective you see", "George Washington never made mistakes", "King George III lived in America", "only one side had reasons for war"],
+    ["During the American Revolution, what was the difference between a Patriot and a Loyalist?", "Patriots wanted independence; Loyalists stayed loyal to Britain", "Patriots lived in England; Loyalists lived in France", "Patriots were kings; Loyalists were farmers", "they were two names for the same side"],
+    ["What does 'Woods Runner' show about ordinary people during the Revolutionary War?", "war brings hardship, and survival requires courage and helping others", "only soldiers were affected by the war", "life on the frontier was completely peaceful", "traveling to New York was quick and easy"],
+    ["In 'Colonial Voices: Hear Them Speak', why does the author share many different colonists' viewpoints?", "to show that colonists held varied opinions about rebelling against Britain", "to prove everyone agreed immediately", "to explain how to bake bread", "to list every battle date"],
+    ["What does the assessment word 'perspective' mean in Module 3?", "a person's point of view shaped by their experiences", "a type of colonial uniform", "a secret tunnel", "a map of the ocean"],
+    ["What does the assessment word 'neutral' mean during a conflict?", "not taking either side", "fighting for both armies", "leading a protest", "paying extra taxes"],
+    // Module 4: Myth Making
+    ["What is the main purpose of traditional myths like 'Pushing Up the Sky'?", "to explain natural events and teach cultural values or lessons", "to give exact scientific measurements", "to report daily news", "to teach math formulas"],
+    ["In 'Pushing Up the Sky', how do the Snohomish people succeed in raising the sky?", "by working together in unity using a shared word", "by asking one giant to do it alone", "by waiting for the wind to blow it", "by building a tall stone tower"],
+    ["In 'Walk Two Moons', what does Sal learn on her journey with Gram and Gramps?", "everyone carries hidden stories, and empathy helps us heal", "running away solves every problem", "myths are never connected to real life", "strangers should never be trusted"],
+    ["In Greek myths (such as Icarus or Arachne), what lesson is often taught about 'hubris'?", "excessive pride and ignoring wisdom can lead to a downfall", "pride always brings good fortune", "mortals are stronger than gods", "rules never matter"],
+    ["What is an 'origin myth'?", "a traditional story explaining how something in nature came to be", "a biography of a living scientist", "a poem with no characters", "a list of vocabulary words"],
+    ["What is the difference between a story's 'topic' and its 'theme'?", "the topic is the subject; the theme is the deeper message or lesson", "the theme is always one word; the topic is a full paragraph", "they mean the exact same thing", "only nonfiction has a theme"]
+  ]
+];
+
+const names = [
+  'Whispering Woods',
+  'Forgotten Crypt',
+  'Ancient Ruins',
+  'Crystal Caverns',
+  'Enchanted Library',
+  'Dragon’s Keep',
+  'Hall of Wisdom',
+  'Rainbow Realm'
+];
+const topics = [
+  'Prefixes',
+  'Suffixes',
+  'Greek & Latin roots',
+  'Synonyms & antonyms',
+  'Context clues',
+  'Figurative language',
+  'Wit & Wisdom (4th Grade)',
+  'Mixed mastery'
+];
+const colors = ['#376e55','#554b77','#94734b','#367b99','#77528b','#a54842','#3d6699','#9868ca'];
+const monsters = ['Moss Slime','Bone Wraith','Stone Golem','Crystal Spider','Spell Phantom','Ember Drake','Owl Sentinel','Prism Dragon'];
+
+// ============================================================
+// 2D PIXEL-ART SPRITE ENGINE (Pure 2D Canvas, No 3D Rendering)
+// ============================================================
+const SPR = (() => {
+  const cache = new Map();
+  function makeCanvas(w, h, drawFn) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    drawFn(g, w, h);
+    return c;
+  }
+  function drawGrid(g, grid, pal, ox=0, oy=0, s=1) {
+    for (let y = 0; y < grid.length; y++) {
+      const row = grid[y];
+      for (let x = 0; x < row.length; x++) {
+        const ch = row[x];
+        if (ch === '.' || ch === ' ') continue;
+        const col = pal[ch];
+        if (!col) continue;
+        g.fillStyle = col;
+        g.fillRect(ox + x * s, oy + y * s, s, s);
+      }
+    }
+  }
+  function getDataURL(key, w, h, drawFn) {
+    if (!cache.has(key)) {
+      cache.set(key, makeCanvas(w, h, drawFn).toDataURL());
+    }
+    return cache.get(key);
+  }
+  function getCanvas(key, w, h, drawFn) {
+    if (!cache.has(key)) {
+      cache.set(key, makeCanvas(w, h, drawFn));
+    }
+    return cache.get(key);
+  }
+
+  // Weapon palettes by tier (0..5)
+  const wPals = [
+    {b:'#9c6b3f',h:'#c7915c',d:'#5e3c1f',g:'#d4a84f',r:'#4a2e17'}, // Wooden
+    {b:'#9aa9bd',h:'#d6e2f0',d:'#556275',g:'#c79a44',r:'#5e3c24'}, // Iron
+    {b:'#c7d6eb',h:'#ffffff',d:'#7486a3',g:'#55a8ff',r:'#2c3d59'}, // Silver
+    {b:'#67d9ff',h:'#d6f7ff',d:'#2b7fb8',g:'#c58cff',r:'#4c2e73'}, // Crystal Staff
+    {b:'#ff6b4a',h:'#ffd26b',d:'#9c2222',g:'#f5b841',r:'#4d1515'}, // Dragonblade
+    {b:'#ff77d9',h:'#a8fff5',d:'#7c5cff',g:'#ffe478',r:'#35246b'}  // Prismatic
+  ];
+
+  // Pixel-art item grids (16x16)
+  const SWORD_GRID = [
+    '............hh..',
+    '...........hbh..',
+    '..........hbbd..',
+    '.........hbbd...',
+    '........hbbd....',
+    '.......hbbd.....',
+    '......hbbd......',
+    '.....hbbd.......',
+    '...g.bbd........',
+    '....ggd.........',
+    '...rgg..........',
+    '..rr.g..........',
+    '.rr.............',
+    'gg..............',
+    '................',
+    '................'
+  ];
+  const STAFF_GRID = [
+    '...........hh...',
+    '..........hbbh..',
+    '..........hbbh..',
+    '...........gg...',
+    '..........gr....',
+    '.........rr.....',
+    '........rr......',
+    '.......rr.......',
+    '......rr........',
+    '.....rr.........',
+    '....rr..........',
+    '...rr...........',
+    '..rr............',
+    '.gg.............',
+    '................',
+    '................'
+  ];
+  const ARMOR_GRID = [
+    '....dd....dd....',
+    '...dbbd..dbbd...',
+    '..dbhhbbbbhhbd..',
+    '..dbbbbbbbbbbd..',
+    '..dbbbggggbbbd..',
+    '...dbbbbbbbbd...',
+    '...dbbhbbhbbd...',
+    '...dbbbbbbbbd...',
+    '...dggggggggd...',
+    '...dbbbbbbbbd...',
+    '...dbbd..dbbd...',
+    '...dbbd..dbbd...',
+    '...dddd..dddd...',
+    '................',
+    '................',
+    '................'
+  ];
+  const RING_GRID = [
+    '................',
+    '......hhhh......',
+    '.....hbbbbh.....',
+    '.....hbbbbh.....',
+    '......gggg......',
+    '....ggddddgg....',
+    '...gd......dg...',
+    '..gd........dg..',
+    '..gd........dg..',
+    '..gd........dg..',
+    '...gd......dg...',
+    '....ggddddgg....',
+    '......gggg......',
+    '................',
+    '................',
+    '................'
+  ];
+  const POTION_GRID = [
+    '......rrrr......',
+    '......rrrr......',
+    '.....dddddd.....',
+    '......dwwd......',
+    '......dwwd......',
+    '.....dwbbwd.....',
+    '....dwbbbbwd....',
+    '...dwhbbbbbbd...',
+    '...dwhbbbbbbd...',
+    '...dwbbbbbbbd...',
+    '...dwbbbbbbbd...',
+    '....dwwwwwwd....',
+    '.....dddddd.....',
+    '................',
+    '................',
+    '................'
+  ];
+  const KEY_GRID = [
+    '................',
+    '....gggggg......',
+    '...gghhhhgg.....',
+    '..gg......gg....',
+    '..gg..dd..gg....',
+    '..gg......gg....',
+    '...gghhhhgg.....',
+    '....gggggg......',
+    '......gg........',
+    '......gg........',
+    '......ggggg.....',
+    '......gg........',
+    '......gggg......',
+    '......gg........',
+    '................',
+    '................'
+  ];
+  const HEART_GRID = [
+    '................',
+    '...rrr....rrr...',
+    '..rhhrr..rrrrr..',
+    '.rhhrrrrrrrrrrr.',
+    '.rhrrrrrrrrrrrr.',
+    '.rrrrrrrrrrrrrr.',
+    '..rrrrrrrrrrrr..',
+    '...rrrrrrrrrr...',
+    '....rrrrrrrr....',
+    '.....rrrrrr.....',
+    '......rrrr......',
+    '.......rr.......',
+    '................',
+    '................',
+    '................',
+    '................'
+  ];
+  const CHALICE_GRID = [
+    '................',
+    '...gggggggggg...',
+    '...gghhhhhhgg...',
+    '...ggbbbbbbgg...',
+    '....ggbbbbgg....',
+    '.....gggggg.....',
+    '......gggg......',
+    '.......gg.......',
+    '.......gg.......',
+    '......gggg......',
+    '....gggggggg....',
+    '...gggggggggg...',
+    '................',
+    '................',
+    '................',
+    '................'
+  ];
+  const COIN_GRID = [
+    '................',
+    '.....gggggg.....',
+    '...gghhhhhhgg...',
+    '..gghhggggddgg..',
+    '..ghggddddggdg..',
+    '..ghggdggdggdg..',
+    '..ghggdggdggdg..',
+    '..ghggddddggdg..',
+    '..ggddggggddgg..',
+    '...ggddddddgg...',
+    '.....gggggg.....',
+    '................',
+    '................',
+    '................',
+    '................',
+    '................'
+  ];
+
+  function weaponURL(tier, size=48) {
+    const t = Math.max(0, Math.min(5, tier));
+    return getDataURL('wp_' + t + '_' + size, size, size, g => {
+      const grid = t === 3 ? STAFF_GRID : SWORD_GRID;
+      drawGrid(g, grid, wPals[t], 0, 0, size / 16);
+    });
+  }
+  function armorURL(tier, size=48) {
+    const t = Math.max(0, Math.min(5, tier));
+    return getDataURL('ar_' + t + '_' + size, size, size, g => {
+      drawGrid(g, ARMOR_GRID, wPals[t], 0, 0, size / 16);
+    });
+  }
+  function ringURL(tier, size=48) {
+    const t = Math.max(0, Math.min(5, tier));
+    return getDataURL('rg_' + t + '_' + size, size, size, g => {
+      drawGrid(g, RING_GRID, wPals[t], 0, 0, size / 16);
+    });
+  }
+  function potionURL(power, size=48) {
+    return getDataURL('pt_' + (power ? 1 : 0) + '_' + size, size, size, g => {
+      const pal = power
+        ? {r:'#9c6b3f',d:'#2c2438',w:'#b4c7e0',b:'#9c55ff',h:'#ebd6ff'}
+        : {r:'#9c6b3f',d:'#2c2438',w:'#b4c7e0',b:'#e84158',h:'#ffb3be'};
+      drawGrid(g, POTION_GRID, pal, 0, 0, size / 16);
+    });
+  }
+  function itemURL(it, size=36) {
+    if (!it) return '';
+    if (it.type === 'weapon') return weaponURL(it.value, size);
+    if (it.type === 'armor') return armorURL(it.value, size);
+    if (it.type === 'accessory') return ringURL(it.value, size);
+    return potionURL(it.name.includes('Power'), size);
+  }
+  function iconURL(kind, size=24) {
+    return getDataURL('ic_' + kind + '_' + size, size, size, g => {
+      const s = size / 16;
+      if (kind === 'coin') drawGrid(g, COIN_GRID, {g:'#f5be3d',h:'#fff1a8',d:'#a86b18'}, 0, 0, s);
+      if (kind === 'key') drawGrid(g, KEY_GRID, {g:'#ffd359',h:'#fff5bd',d:'#6b4b13'}, 0, 0, s);
+      if (kind === 'heart') drawGrid(g, HEART_GRID, {r:'#e83f5b',h:'#ffa8b6'}, 0, 0, s);
+      if (kind === 'chalice') drawGrid(g, CHALICE_GRID, {g:'#f2be49',h:'#fff3b0',b:'#58e8a2'}, 0, 0, s);
+      if (kind === 'crest') drawGrid(g, SWORD_GRID, wPals[4], 0, 0, s);
+    });
+  }
+
+  // 2D Hero Sprite (drawn at center-bottom x,y; scale sc)
+  function drawHero(g, x, y, t, sc=1, gearTier=0, armorTier=0, isHit=false, isAttacking=false) {
+    const bob = Math.round(Math.sin(t / 240) * 2);
+    g.save();
+    g.translate(x, y + bob * sc);
+    g.scale(sc, sc);
+    if (isHit) g.globalAlpha = 0.45;
+    const p = 3; // pixel unit
+    const wp = wPals[Math.max(0, Math.min(5, gearTier))];
+    const ap = wPals[Math.max(0, Math.min(5, armorTier || 1))];
+
+    // Ground shadow
+    g.fillStyle = 'rgba(0,0,0,0.45)';
+    g.fillRect(-10*p, -2*p, 20*p, 3*p);
+
+    // Cape (behind)
+    g.fillStyle = '#8f253f';
+    g.fillRect(-9*p, -24*p, 15*p, 18*p);
+    g.fillStyle = '#c43b5a';
+    g.fillRect(-8*p, -23*p, 12*p, 15*p);
+
+    // Boots & legs
+    g.fillStyle = '#252d42';
+    g.fillRect(-6*p, -10*p, 5*p, 9*p);
+    g.fillRect(1*p, -10*p, 5*p, 9*p);
+    g.fillStyle = '#4c3828';
+    g.fillRect(-7*p, -4*p, 6*p, 4*p);
+    g.fillRect(1*p, -4*p, 6*p, 4*p);
+
+    // Torso armor
+    g.fillStyle = ap.d;
+    g.fillRect(-7*p, -24*p, 14*p, 15*p);
+    g.fillStyle = ap.b;
+    g.fillRect(-6*p, -23*p, 12*p, 13*p);
+    g.fillStyle = ap.h;
+    g.fillRect(-4*p, -22*p, 8*p, 5*p);
+    // Belt
+    g.fillStyle = '#6b4523';
+    g.fillRect(-7*p, -12*p, 14*p, 2*p);
+    g.fillStyle = '#ffd359';
+    g.fillRect(-2*p, -12*p, 4*p, 2*p);
+
+    // Helmet & Head
+    g.fillStyle = '#475570';
+    g.fillRect(-7*p, -36*p, 14*p, 13*p);
+    g.fillStyle = '#8d9eb8';
+    g.fillRect(-6*p, -35*p, 12*p, 10*p);
+    g.fillStyle = '#c9d7eb';
+    g.fillRect(-5*p, -34*p, 8*p, 3*p);
+    // Plume
+    g.fillStyle = '#e84158';
+    g.fillRect(-3*p, -41*p, 6*p, 5*p);
+    g.fillStyle = '#ff8a9b';
+    g.fillRect(-2*p, -40*p, 4*p, 2*p);
+    // Visor & glowing eyes
+    g.fillStyle = '#151b2b';
+    g.fillRect(-4*p, -30*p, 9*p, 4*p);
+    g.fillStyle = '#ffe588';
+    g.fillRect(-2*p, -29*p, 2*p, 2*p);
+    g.fillRect(2*p, -29*p, 2*p, 2*p);
+
+    // Shield (left)
+    g.fillStyle = '#b58438';
+    g.fillRect(-12*p, -22*p, 7*p, 11*p);
+    g.fillStyle = '#3b537a';
+    g.fillRect(-11*p, -21*p, 5*p, 9*p);
+    g.fillStyle = '#ffe182';
+    g.fillRect(-9*p, -19*p, 1*p, 5*p);
+    g.fillRect(-10*p, -17*p, 3*p, 1*p);
+
+    // Weapon (right)
+    g.save();
+    g.translate(8*p, -17*p);
+    g.rotate(isAttacking ? -0.95 : 0.18);
+    g.fillStyle = wp.r;
+    g.fillRect(-1*p, 0, 2*p, 5*p);
+    g.fillStyle = wp.g;
+    g.fillRect(-4*p, -2*p, 8*p, 2*p);
+    if (gearTier === 3) {
+      // Crystal Staff
+      g.fillStyle = wp.r;
+      g.fillRect(-1*p, -16*p, 2*p, 15*p);
+      g.fillStyle = wp.b;
+      g.fillRect(-3*p, -22*p, 6*p, 6*p);
+      g.fillStyle = wp.h;
+      g.fillRect(-2*p, -21*p, 3*p, 3*p);
+    } else {
+      g.fillStyle = wp.d;
+      g.fillRect(-2*p, -20*p, 4*p, 18*p);
+      g.fillStyle = wp.b;
+      g.fillRect(-1*p, -20*p, 3*p, 18*p);
+      g.fillStyle = wp.h;
+      g.fillRect(-1*p, -21*p, 1*p, 17*p);
+    }
+    g.restore();
+
+    g.restore();
+  }
+
+  // 8 Distinct 2D Pixel-Art Monsters (drawn at center-bottom x,y)
+  function drawMonster(g, x, y, t, realm, boss=false, sc=1, isHit=false) {
+    const bob = Math.round(Math.sin(t / 220 + realm) * 2.5);
+    g.save();
+    g.translate(x, y + bob * sc);
+    const s = sc * (boss ? 1.28 : 1);
+    g.scale(s, s);
+    if (isHit) g.globalAlpha = 0.45;
+    const p = 3;
+
+    // Shadow
+    g.fillStyle = 'rgba(0,0,0,0.45)';
+    g.fillRect(-14*p, -2*p, 28*p, 4*p);
+
+    // Boss golden aura
+    if (boss) {
+      g.fillStyle = 'rgba(255,205,75,0.16)';
+      g.fillRect(-18*p, -40*p, 36*p, 38*p);
+    }
+
+    if (realm === 0) {
+      // 0: Moss Slime
+      g.fillStyle = '#255c3c';
+      g.fillRect(-13*p, -16*p, 26*p, 14*p);
+      g.fillRect(-11*p, -23*p, 22*p, 8*p);
+      g.fillStyle = '#41a366';
+      g.fillRect(-11*p, -15*p, 22*p, 11*p);
+      g.fillRect(-9*p, -21*p, 18*p, 7*p);
+      g.fillStyle = '#8ef0a8';
+      g.fillRect(-8*p, -20*p, 6*p, 3*p);
+      g.fillRect(4*p, -13*p, 3*p, 3*p);
+      // Leaf tuft
+      g.fillStyle = '#79d94c';
+      g.fillRect(-2*p, -28*p, 4*p, 5*p);
+      g.fillRect(-6*p, -26*p, 4*p, 3*p);
+      g.fillRect(2*p, -26*p, 4*p, 3*p);
+      // Eyes & mouth
+      g.fillStyle = '#121821';
+      g.fillRect(-7*p, -15*p, 4*p, 4*p);
+      g.fillRect(3*p, -15*p, 4*p, 4*p);
+      g.fillStyle = '#ffe878';
+      g.fillRect(-6*p, -14*p, 2*p, 2*p);
+      g.fillRect(4*p, -14*p, 2*p, 2*p);
+      g.fillStyle = '#193b27';
+      g.fillRect(-4*p, -8*p, 8*p, 2*p);
+    } else if (realm === 1) {
+      // 1: Bone Wraith
+      g.fillStyle = '#33294d';
+      g.fillRect(-10*p, -22*p, 20*p, 18*p);
+      g.fillStyle = '#53437a';
+      g.fillRect(-8*p, -20*p, 16*p, 14*p);
+      // Ribs
+      g.fillStyle = '#e8e0cf';
+      g.fillRect(-5*p, -18*p, 10*p, 2*p);
+      g.fillRect(-4*p, -14*p, 8*p, 2*p);
+      g.fillRect(-3*p, -10*p, 6*p, 2*p);
+      // Skull
+      g.fillStyle = '#f2ecdc';
+      g.fillRect(-7*p, -34*p, 14*p, 12*p);
+      g.fillRect(-5*p, -22*p, 10*p, 3*p);
+      g.fillStyle = '#1a1529';
+      g.fillRect(-5*p, -30*p, 4*p, 4*p);
+      g.fillRect(1*p, -30*p, 4*p, 4*p);
+      g.fillStyle = '#8ef5ff';
+      g.fillRect(-4*p, -29*p, 2*p, 2*p);
+      g.fillRect(2*p, -29*p, 2*p, 2*p);
+      // Spectral Scythe
+      g.fillStyle = '#6e4e35';
+      g.fillRect(10*p, -34*p, 2*p, 30*p);
+      g.fillStyle = '#b4c9e0';
+      g.fillRect(2*p, -36*p, 10*p, 3*p);
+      g.fillRect(0, -34*p, 4*p, 3*p);
+    } else if (realm === 2) {
+      // 2: Stone Golem
+      g.fillStyle = '#574e47';
+      g.fillRect(-14*p, -28*p, 28*p, 18*p);
+      g.fillRect(-11*p, -10*p, 8*p, 9*p);
+      g.fillRect(3*p, -10*p, 8*p, 9*p);
+      g.fillStyle = '#877a6e';
+      g.fillRect(-12*p, -26*p, 24*p, 14*p);
+      // Head block
+      g.fillStyle = '#6e6359';
+      g.fillRect(-7*p, -37*p, 14*p, 10*p);
+      // Glowing amber rune core & eyes
+      g.fillStyle = '#ff9c38';
+      g.fillRect(-3*p, -22*p, 6*p, 6*p);
+      g.fillRect(-5*p, -33*p, 3*p, 2*p);
+      g.fillRect(2*p, -33*p, 3*p, 2*p);
+      g.fillStyle = '#fff0a8';
+      g.fillRect(-1*p, -20*p, 2*p, 2*p);
+      // Heavy fists
+      g.fillStyle = '#6e6359';
+      g.fillRect(-18*p, -22*p, 5*p, 14*p);
+      g.fillRect(13*p, -22*p, 5*p, 14*p);
+    } else if (realm === 3) {
+      // 3: Crystal Spider
+      g.fillStyle = '#24587a';
+      // 6 legs
+      for (let side of [-1, 1]) {
+        g.fillRect(side*10*p, -18*p, side*7*p, 2*p);
+        g.fillRect(side*15*p, -16*p, side*2*p, 12*p);
+        g.fillRect(side*9*p, -12*p, side*6*p, 2*p);
+        g.fillRect(side*13*p, -10*p, side*2*p, 8*p);
+      }
+      // Faceted crystal body
+      g.fillStyle = '#2d7fb0';
+      g.fillRect(-10*p, -22*p, 20*p, 14*p);
+      g.fillStyle = '#6ce2ff';
+      g.fillRect(-8*p, -20*p, 16*p, 10*p);
+      g.fillStyle = '#c9f8ff';
+      g.fillRect(-6*p, -27*p, 4*p, 7*p);
+      g.fillRect(2*p, -29*p, 4*p, 9*p);
+      // Glowing eyes (4)
+      g.fillStyle = '#ff579a';
+      g.fillRect(-6*p, -15*p, 3*p, 3*p);
+      g.fillRect(3*p, -15*p, 3*p, 3*p);
+      g.fillRect(-2*p, -16*p, 2*p, 2*p);
+      g.fillRect(1*p, -16*p, 2*p, 2*p);
+    } else if (realm === 4) {
+      // 4: Spell Phantom (Arcane Grimoire Spirit)
+      g.fillStyle = '#4e2d70';
+      g.fillRect(-12*p, -24*p, 24*p, 18*p);
+      g.fillStyle = '#f2e2be';
+      g.fillRect(-10*p, -22*p, 9*p, 14*p);
+      g.fillRect(1*p, -22*p, 9*p, 14*p);
+      g.fillStyle = '#8b63b8';
+      g.fillRect(-8*p, -19*p, 5*p, 2*p);
+      g.fillRect(3*p, -19*p, 5*p, 2*p);
+      // Wizard hat floating above
+      g.fillStyle = '#332054';
+      g.fillRect(-10*p, -28*p, 20*p, 3*p);
+      g.fillRect(-6*p, -34*p, 12*p, 6*p);
+      g.fillRect(-3*p, -39*p, 6*p, 5*p);
+      g.fillStyle = '#ffd359';
+      g.fillRect(-6*p, -29*p, 12*p, 2*p);
+      // Glowing spirit eyes
+      g.fillStyle = '#6cf7ff';
+      g.fillRect(-6*p, -14*p, 3*p, 3*p);
+      g.fillRect(3*p, -14*p, 3*p, 3*p);
+    } else if (realm === 5) {
+      // 5: Ember Drake
+      // Wings
+      g.fillStyle = '#731e24';
+      g.fillRect(-19*p, -30*p, 10*p, 14*p);
+      g.fillRect(9*p, -30*p, 10*p, 14*p);
+      g.fillStyle = '#d9483b';
+      g.fillRect(-17*p, -28*p, 7*p, 10*p);
+      g.fillRect(10*p, -28*p, 7*p, 10*p);
+      // Body
+      g.fillStyle = '#a82a2a';
+      g.fillRect(-9*p, -26*p, 18*p, 22*p);
+      g.fillStyle = '#f0a243';
+      g.fillRect(-5*p, -20*p, 10*p, 14*p);
+      // Head & horns
+      g.fillStyle = '#c43333';
+      g.fillRect(-8*p, -36*p, 16*p, 11*p);
+      g.fillStyle = '#f0dec0';
+      g.fillRect(-10*p, -41*p, 3*p, 6*p);
+      g.fillRect(7*p, -41*p, 3*p, 6*p);
+      // Eyes
+      g.fillStyle = '#ffe96b';
+      g.fillRect(-5*p, -33*p, 3*p, 3*p);
+      g.fillRect(2*p, -33*p, 3*p, 3*p);
+    } else if (realm === 6) {
+      // 6: Owl Sentinel (Hall of Wisdom)
+      // Golden scroll wings
+      g.fillStyle = '#365580';
+      g.fillRect(-16*p, -24*p, 8*p, 16*p);
+      g.fillRect(8*p, -24*p, 8*p, 16*p);
+      g.fillStyle = '#5c84ba';
+      g.fillRect(-14*p, -22*p, 5*p, 12*p);
+      g.fillRect(9*p, -22*p, 5*p, 12*p);
+      // Body
+      g.fillStyle = '#2d476e';
+      g.fillRect(-9*p, -26*p, 18*p, 22*p);
+      g.fillStyle = '#e8d9b5';
+      g.fillRect(-6*p, -20*p, 12*p, 13*p);
+      g.fillStyle = '#b59c6b';
+      g.fillRect(-4*p, -17*p, 8*p, 2*p);
+      g.fillRect(-4*p, -13*p, 8*p, 2*p);
+      // Owl Head & Ear Tufts
+      g.fillStyle = '#3f6294';
+      g.fillRect(-8*p, -36*p, 16*p, 11*p);
+      g.fillRect(-10*p, -39*p, 4*p, 4*p);
+      g.fillRect(6*p, -39*p, 4*p, 4*p);
+      // Lantern eyes & beak
+      g.fillStyle = '#141a29';
+      g.fillRect(-6*p, -33*p, 5*p, 5*p);
+      g.fillRect(1*p, -33*p, 5*p, 5*p);
+      g.fillStyle = '#ffd95e';
+      g.fillRect(-5*p, -32*p, 3*p, 3*p);
+      g.fillRect(2*p, -32*p, 3*p, 3*p);
+      g.fillStyle = '#f09d38';
+      g.fillRect(-1*p, -29*p, 2*p, 3*p);
+    } else {
+      // 7: Prism Dragon (Rainbow Realm)
+      const hue = (t / 15) % 360;
+      g.fillStyle = `hsl(${hue},75%,55%)`;
+      g.fillRect(-20*p, -32*p, 11*p, 16*p);
+      g.fillRect(9*p, -32*p, 11*p, 16*p);
+      g.fillStyle = `hsl(${(hue+60)%360},85%,68%)`;
+      g.fillRect(-17*p, -29*p, 7*p, 10*p);
+      g.fillRect(10*p, -29*p, 7*p, 10*p);
+      g.fillStyle = `hsl(${(hue+180)%360},65%,48%)`;
+      g.fillRect(-9*p, -26*p, 18*p, 22*p);
+      g.fillStyle = '#fff3c4';
+      g.fillRect(-5*p, -20*p, 10*p, 14*p);
+      g.fillStyle = `hsl(${(hue+240)%360},70%,58%)`;
+      g.fillRect(-8*p, -37*p, 16*p, 12*p);
+      g.fillStyle = '#ffffff';
+      g.fillRect(-10*p, -42*p, 3*p, 6*p);
+      g.fillRect(7*p, -42*p, 3*p, 6*p);
+      g.fillStyle = '#ffe866';
+      g.fillRect(-5*p, -33*p, 3*p, 3*p);
+      g.fillRect(2*p, -33*p, 3*p, 3*p);
+    }
+
+    // Boss Crown
+    if (boss) {
+      g.fillStyle = '#ffd34d';
+      g.fillRect(-7*p, -45*p, 14*p, 4*p);
+      g.fillRect(-7*p, -49*p, 3*p, 4*p);
+      g.fillRect(-2*p, -51*p, 4*p, 6*p);
+      g.fillRect(4*p, -49*p, 3*p, 4*p);
+      g.fillStyle = '#ff4d6d';
+      g.fillRect(-1*p, -44*p, 2*p, 2*p);
+    }
+    g.restore();
+  }
+
+  // 2D Dungeon Tile & Prop Drawings (TS = 40)
+  function drawTileWall(g, X, Y, realm) {
+    const tint = colors[realm];
+    g.fillStyle = '#1d2233';
+    g.fillRect(X, Y, 40, 40);
+    // Top cap
+    g.fillStyle = '#3a4259';
+    g.fillRect(X+1, Y+1, 38, 12);
+    g.fillStyle = tint;
+    g.globalAlpha = 0.25;
+    g.fillRect(X+1, Y+1, 38, 12);
+    g.globalAlpha = 1;
+    // Brick face
+    g.fillStyle = '#2a3145';
+    g.fillRect(X+2, Y+15, 17, 10);
+    g.fillRect(X+21, Y+15, 17, 10);
+    g.fillRect(X+2, Y+27, 10, 11);
+    g.fillRect(X+14, Y+27, 16, 11);
+    g.fillRect(X+32, Y+27, 6, 11);
+  }
+  function drawTileFloor(g, X, Y, x, y, isVault) {
+    if (isVault) {
+      g.fillStyle = (x + y) % 2 ? '#594b34' : '#4a3d29';
+      g.fillRect(X, Y, 40, 40);
+      g.strokeStyle = '#7a6540';
+      g.strokeRect(X+2, Y+2, 36, 36);
+    } else {
+      g.fillStyle = (x + y) % 2 ? '#41404d' : '#373642';
+      g.fillRect(X, Y, 40, 40);
+      g.fillStyle = 'rgba(255,255,255,0.04)';
+      if ((x * 7 + y * 13) % 5 === 0) g.fillRect(X+6, Y+8, 8, 6);
+      if ((x * 11 + y * 3) % 7 === 0) g.fillRect(X+24, Y+26, 7, 5);
+      g.strokeStyle = '#252633';
+      g.strokeRect(X, Y, 40, 40);
+    }
+  }
+  function drawChest(g, X, Y, col, open) {
+    g.fillStyle = 'rgba(0,0,0,0.4)';
+    g.fillRect(X+5, Y+31, 30, 5);
+    g.fillStyle = open ? '#4f4439' : col;
+    g.fillRect(X+5, Y+14, 30, 19);
+    // Lid
+    g.fillStyle = open ? '#332b23' : col;
+    g.fillRect(X+4, Y+(open?8:11), 32, open?6:9);
+    // Trim bands
+    g.fillStyle = '#e8c46b';
+    g.fillRect(X+9, Y+12, 3, 21);
+    g.fillRect(X+28, Y+12, 3, 21);
+    g.fillRect(X+4, Y+19, 32, 3);
+    // Latch
+    g.fillStyle = open ? '#1e1915' : '#fff0a6';
+    g.fillRect(X+17, Y+18, 6, 7);
+  }
+  function drawDoor(g, X, Y, open) {
+    if (open) {
+      g.fillStyle = '#5c4329';
+      g.fillRect(X+4, Y+2, 5, 36);
+      g.fillRect(X+31, Y+2, 5, 36);
+      g.fillRect(X+4, Y+2, 32, 5);
+    } else {
+      g.fillStyle = '#472c15';
+      g.fillRect(X+4, Y+2, 32, 36);
+      g.fillStyle = '#8c5a2b';
+      g.fillRect(X+7, Y+5, 26, 30);
+      // Planks
+      g.fillStyle = '#5c3818';
+      g.fillRect(X+15, Y+5, 2, 30);
+      g.fillRect(X+23, Y+5, 2, 30);
+      // Iron bars
+      g.fillStyle = '#586275';
+      g.fillRect(X+6, Y+10, 28, 3);
+      g.fillRect(X+6, Y+27, 28, 3);
+      // Golden padlock
+      g.fillStyle = '#ffd359';
+      g.fillRect(X+17, Y+17, 7, 8);
+      g.fillStyle = '#291c0d';
+      g.fillRect(X+19, Y+20, 3, 3);
+    }
+  }
+  function drawStair(g, X, Y) {
+    g.fillStyle = '#181a24';
+    g.fillRect(X+4, Y+4, 32, 32);
+    for (let k = 0; k < 5; k++) {
+      g.fillStyle = k % 2 ? '#b8b49c' : '#8f8b77';
+      g.fillRect(X+6+k*2, Y+6+k*6, 28-k*4, 5);
+    }
+    g.strokeStyle = '#ffd36a';
+    g.strokeRect(X+4, Y+4, 32, 32);
+  }
+  function drawTrap(g, X, Y, kind) {
+    g.fillStyle = '#2e2729';
+    g.fillRect(X+6, Y+6, 28, 28);
+    if (kind === 0) {
+      g.fillStyle = '#cfd8e3';
+      for (let ix = 0; ix < 3; ix++) for (let iy = 0; iy < 3; iy++) {
+        g.fillRect(X+10+ix*8, Y+10+iy*8, 4, 4);
+      }
+    } else if (kind === 1) {
+      g.fillStyle = '#5ed968';
+      g.fillRect(X+12, Y+12, 16, 16);
+      g.fillStyle = '#1e4d23';
+      g.fillRect(X+16, Y+16, 8, 8);
+    } else {
+      g.fillStyle = '#d9534f';
+      g.fillRect(X+10, Y+10, 20, 20);
+      g.fillStyle = '#ffaba8';
+      g.fillRect(X+14, Y+14, 12, 12);
+    }
+  }
+  function drawKeyProp(g, X, Y, t) {
+    const bob = Math.round(Math.sin(t / 260) * 2);
+    drawGrid(g, KEY_GRID, {g:'#ffd359',h:'#fff5bd',d:'#6b4b13'}, X+4, Y+4+bob, 2);
+  }
+
+  // 2D Title Castle Banner Canvas
+  function drawTitleBanner(c, t) {
+    const g = c.getContext('2d'), w = c.width, h = c.height;
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = '#13162b';
+    g.fillRect(0, 0, w, h);
+    // Night sky bands
+    g.fillStyle = '#1d2242'; g.fillRect(0, h*0.35, w, h*0.35);
+    g.fillStyle = '#2b2d54'; g.fillRect(0, h*0.62, w, h*0.2);
+    // Moon
+    g.fillStyle = '#fff0b3'; g.fillRect(w-68, 16, 24, 24);
+    g.fillStyle = '#13162b'; g.fillRect(w-58, 16, 14, 14);
+    // Stars
+    for (let i = 0; i < 20; i++) {
+      const sx = (i * 53 + 17) % w, sy = (i * 23 + 7) % (h * 0.55);
+      g.fillStyle = (Math.floor(t/400) + i) % 3 === 0 ? '#ffe588' : '#8e9ec7';
+      g.fillRect(sx, sy, 3, 3);
+    }
+    // Castle silhouette
+    const cx = Math.floor(w / 2);
+    g.fillStyle = '#38415c';
+    g.fillRect(cx - 72, 46, 144, 74);
+    g.fillRect(cx - 96, 30, 32, 90);
+    g.fillRect(cx + 64, 30, 32, 90);
+    g.fillRect(cx - 24, 18, 48, 102);
+    // Battlements
+    g.fillStyle = '#536082';
+    for (let bx = -96; bx <= 88; bx += 16) g.fillRect(cx + bx, 24, 10, 8);
+    // Roof spires
+    g.fillStyle = '#8f2d45';
+    g.fillRect(cx - 94, 20, 28, 10);
+    g.fillRect(cx + 66, 20, 28, 10);
+    g.fillRect(cx - 20, 8, 40, 10);
+    // Gate
+    g.fillStyle = '#171926';
+    g.fillRect(cx - 18, 76, 36, 44);
+    g.fillStyle = '#ffd36a';
+    g.fillRect(cx - 12, 82, 24, 38);
+    g.fillStyle = '#634121';
+    g.fillRect(cx - 10, 84, 20, 36);
+    // Glowing windows
+    g.fillStyle = '#ffdf78';
+    g.fillRect(cx - 84, 52, 8, 12);
+    g.fillRect(cx + 76, 52, 8, 12);
+    g.fillRect(cx - 6, 36, 12, 16);
+    // Ground
+    g.fillStyle = '#243638';
+    g.fillRect(0, 118, w, 22);
+    // Hero & Dragon facing off
+    drawHero(g, cx - 125, 126, t, 0.85, S.gear, 2);
+    drawMonster(g, cx + 130, 126, t, 5, true, 0.72);
+  }
+
+  // 2D Armory Upgrade Banner Canvas
+  function drawUpgradeCard(c, idx) {
+    const g = c.getContext('2d'), w = c.width, h = c.height;
+    g.imageSmoothingEnabled = false;
+    const bgs = ['#2b1822', '#261e18', '#162b26'];
+    g.fillStyle = bgs[idx];
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(255,215,120,0.22)';
+    g.strokeRect(4, 4, w-8, h-8);
+    const s = 4, ox = Math.floor(w/2 - 32), oy = Math.floor(h/2 - 32);
+    if (idx === 0) drawGrid(g, HEART_GRID, {r:'#e83f5b',h:'#ffa8b6'}, ox, oy, s);
+    if (idx === 1) drawGrid(g, SWORD_GRID, wPals[4], ox, oy, s);
+    if (idx === 2) drawGrid(g, CHALICE_GRID, {g:'#f2be49',h:'#fff3b0',b:'#58e8a2'}, ox, oy, s);
+  }
+
+  function drawGearCard(c, tier) {
+    const g = c.getContext('2d'), w = c.width, h = c.height;
+    g.imageSmoothingEnabled = false;
+    g.fillStyle = '#14192b';
+    g.fillRect(0, 0, w, h);
+    g.fillStyle = wPals[tier].d;
+    g.globalAlpha = 0.25;
+    g.fillRect(w/2 - 38, h/2 - 38, 76, 76);
+    g.globalAlpha = 1;
+    const grid = tier === 3 ? STAFF_GRID : SWORD_GRID;
+    drawGrid(g, grid, wPals[tier], Math.floor(w/2 - 32), Math.floor(h/2 - 32), 4);
+  }
+
+  return {
+    weaponURL, armorURL, ringURL, potionURL, itemURL, iconURL,
+    drawHero, drawMonster, drawTileWall, drawTileFloor, drawChest,
+    drawDoor, drawStair, drawTrap, drawKeyProp, drawTitleBanner,
+    drawUpgradeCard, drawGearCard
+  };
+})();
+
+// ============================================================
+// SAVE STATE & AUDIO
+// ============================================================
+const key = 'wordbound-v2' + (DEBUG ? '-debug' : '');
+let S = {gold:0, xp:0, unlocked:0, up:[0,0,0], gear:0, owned:[0], records:{}, good:0, bad:0, wins:0, best:0, history:[]};
+try { Object.assign(S, JSON.parse(localStorage.getItem(key) || '{}')); } catch(e) {}
+
+let R = null, screen = '', audio = false, ctxAudio, hit = 0, enemyHit = 0, particles = [];
+const $ = id => document.getElementById(id), main = $('main');
+
+$('brandLogo').innerHTML = `<img class=sprite-img src="${SPR.iconURL('crest', 22)}" width=22 height=22 alt=""> WORDBOUND${DEBUG ? ' <span class=badge>DEBUG</span>' : ''}`;
+
+function save() {
+  try { localStorage.setItem(key, JSON.stringify(S)); } catch(e) {}
+  $('wallet').innerHTML = `<img class=sprite-img src="${SPR.iconURL('coin', 18)}" width=18 height=18 alt=""> ${S.gold}`;
+}
+function tone(ok=true) {
+  if (!audio) return;
+  try {
+    ctxAudio ||= new AudioContext();
+    let o = ctxAudio.createOscillator(), g = ctxAudio.createGain();
+    o.connect(g); g.connect(ctxAudio.destination);
+    o.frequency.setValueAtTime(ok ? 660 : 160, ctxAudio.currentTime);
+    o.frequency.exponentialRampToValueAtTime(ok ? 990 : 65, ctxAudio.currentTime + .16);
+    g.gain.setValueAtTime(.09, ctxAudio.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ctxAudio.currentTime + .22);
+    o.start(); o.stop(ctxAudio.currentTime + .23);
+  } catch(e) {}
+}
+function toggleSound() { audio = !audio; $('sound').textContent = 'Sound: ' + (audio ? 'on' : 'off'); tone(); }
+function full() { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
+function leave() {
+  clearHeldKeys();
+  if (R && !R.done && !confirm('Leave this expedition? Your level and dungeon equipment will be lost. Coins are kept.')) return false;
+  R = null;
+  return true;
+}
+function page(s, h) { clearHeldKeys(); screen = s; main.innerHTML = h; save(); }
+
+// Debug-only helpers
+let godMode = false;
+function toggleGod() {
+  if (!DEBUG) return;
+  godMode = !godMode;
+  if (godMode && R && !R.done) R.hp = R.max;
+  document.querySelectorAll('.godtoggle').forEach(b => b.textContent = 'God mode: ' + (godMode ? 'ON' : 'OFF'));
+  if (screen === 'battle') render();
+  if (screen === 'explore') exploreTick();
+}
+function godButton() {
+  return DEBUG ? `<button class=godtoggle onclick=toggleGod()>God mode: ${godMode ? 'ON' : 'OFF'}</button>` : '';
+}
+function unlockAllDebug() {
+  if (!DEBUG) return;
+  S.unlocked = names.length - 1;
+  save();
+  if (screen === 'campaign') campaign();
+  else alert('All realms unlocked (Debug).');
+}
+function reset() {
+  if (!DEBUG || !confirm('Reset all developer progress? Coins, upgrades, and records will be erased.')) return;
+  try { localStorage.removeItem(key); } catch(e) {}
+  R = null;
+  S = {gold:0, xp:0, unlocked:0, up:[0,0,0], gear:0, owned:[0], records:{}, good:0, bad:0, wins:0, best:0, history:[]};
+  home();
+}
+
+// ============================================================
+// SCREENS: TITLE, CAMPAIGN, ARMORY, STATS
+// ============================================================
+function home() {
+  if (!leave()) return;
+  page('home', `
+    <div class=hero>
+      <canvas id=titleBanner width=380 height=140 style="max-width:460px;margin:0 auto 10px;border:2px solid #a88b51;border-radius:12px"></canvas>
+      <h1>WORDBOUND</h1>
+      <p style="font-size:20px;margin:4px 0 8px">Master the words. Become a legend.</p>
+      <p class=small>Eight realms • Locked Treasure Vaults • Wit &amp; Wisdom 4th Grade Edition</p>
+      <p style="margin-top:16px">
+        <button class=rainbow onclick=campaign()>Begin adventure</button>
+        <button onclick=shop()>Armory</button>
+        <button onclick=stats()>Hall of Legends</button>
+      </p>
+      ${DEBUG ? `<div class=debug-bar><button onclick=reset()>Reset Progress (Debug)</button>${godButton()}<button onclick=unlockAllDebug()>Unlock All Realms (Debug)</button></div>` : ''}
+    </div>
+    <div class=card style="margin-top:14px">
+      <h2>How to play</h2>
+      Explore dungeons by pressing or <b>holding</b> WASD / Arrow keys (or the on-screen D-pad). Collect keys to unlock sealed <b>Treasure Vault rooms</b>—every locked door hides a guaranteed chest! Battle wandering monsters with vocabulary &amp; reading questions (click or press 1–4). Defeat the staircase guardian on each floor and descend 3 floors to conquer a realm and unlock the next one. No time limit!
+    </div>
+  `);
+  SPR.drawTitleBanner($('titleBanner'), performance.now());
+}
+
+function stars(n) {
+  return n ? `<span class=star style="color:${['','#bb8251','#c6d0e3','#ffd15a','#8cf3ff'][n]}">★ ${['','Bronze','Silver','Gold','Platinum'][n]}</span>` : '<span class=small>Unranked</span>';
+}
+
+function campaign() {
+  if (!leave()) return;
+  page('campaign', `
+    <div class=row>
+      <h2>Choose your realm</h2>
+      ${DEBUG ? '<button onclick=unlockAllDebug()>Unlock All Realms (Debug)</button>' : ''}
+    </div>
+    <p class=small>Conquer each realm (3 floors) to unlock the next stage.</p>
+    <div class=grid>
+      ${names.map((n, i) => {
+        const locked = i > S.unlocked;
+        const endlessLocked = locked;
+        return `<div class="card ${locked ? 'locked' : ''}">
+          <canvas width=240 height=104 id=thumb${i} style="border-radius:8px;border:1px solid #485473"></canvas>
+          <h3>${i + 1}. ${n}</h3>
+          <p class=small style="margin:2px 0 8px">${topics[i]}</p>
+          ${stars(S.records[i]?.rank || 0)}
+          <p style="margin-top:10px">
+            <button ${locked ? 'disabled' : ''} onclick=start(${i},false)>${locked ? '🔒 Locked' : 'Explore'}</button>
+            <button ${endlessLocked ? 'disabled' : ''} onclick=start(${i},true)>${endlessLocked ? '🔒' : 'Endless'}</button>
+          </p>
+          ${locked ? `<div class=small>Clear ${names[i - 1]} to unlock</div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>
+  `);
+  names.forEach((n, i) => scene($('thumb' + i).getContext('2d'), 240, 104, i, 0, false, i > S.unlocked));
+}
+
+const gear = ['Wooden Sword','Iron Blade','Silver Saber','Crystal Staff','Dragonblade','Prismatic Relic'];
+const prices = [0, 100, 260, 650, 1500, 3500];
+
+function shop() {
+  if (!leave()) return;
+  page('shop', `
+    <h2>Royal Armory</h2>
+    <div class=grid>
+      ${gear.map((g, i) => `
+        <div class=card>
+          <canvas width=200 height=96 id=gearCan${i} class=armory-icon></canvas>
+          <h3 ${i === 5 ? 'class=rainbow style="display:inline-block;padding:2px 8px;border-radius:6px"' : ''}>${g}</h3>
+          <p>Attack +${i}</p>
+          <button onclick=buyGear(${i}) ${S.gear === i ? 'disabled' : ''}>${S.gear === i ? 'Equipped' : S.owned.includes(i) ? 'Equip' : prices[i] + ' gold'}</button>
+        </div>
+      `).join('')}
+    </div>
+    <h2>Permanent upgrades</h2>
+    <div class=grid>
+      ${['Vitality (+2 HP)','Power (+1 damage)','Recovery (+1 HP per victory)'].map((n, i) => `
+        <div class=card>
+          <canvas width=200 height=96 id=upCan${i} class=armory-icon></canvas>
+          <h3>${n}</h3>
+          <p>${S.up[i] === 5 ? '<span class=rainbow style="padding:2px 8px;border-radius:6px">★★★★★ MAX</span>' : '★'.repeat(S.up[i]) + '☆'.repeat(5 - S.up[i])}</p>
+          <button onclick=upgrade(${i}) ${S.up[i] >= 5 ? 'disabled' : ''}>${S.up[i] >= 5 ? 'Maxed' : cost(i) + ' gold'}</button>
+        </div>
+      `).join('')}
+    </div>
+  `);
+  gear.forEach((_, i) => SPR.drawGearCard($('gearCan' + i), i));
+  [0, 1, 2].forEach(i => SPR.drawUpgradeCard($('upCan' + i), i));
+}
+
+function cost(i) { return Math.ceil(80 * 2.1 ** S.up[i]); }
+function buyGear(i) {
+  if (!S.owned.includes(i)) {
+    if (S.gold < prices[i]) return alert('Not enough gold!');
+    S.gold -= prices[i]; S.owned.push(i);
+  }
+  S.gear = i; shop();
+}
+function upgrade(i) {
+  if (S.up[i] >= 5 || S.gold < cost(i)) return;
+  S.gold -= cost(i); S.up[i]++; shop();
+}
+
+function stats() {
+  if (!leave()) return;
+  page('stats', `
+    <h2>Hall of Legends</h2>
+    <div class=grid>
+      ${[
+        ['Accuracy', Math.round(100 * S.good / Math.max(1, S.good + S.bad)) + '%'],
+        ['Correct answers', S.good],
+        ['Victories', S.wins],
+        ['Best streak', S.best],
+        ['Realms unlocked', (S.unlocked + 1) + ' / ' + names.length],
+        ['Best expedition level', Math.max(1, ...S.history.map(h => h.level || 1))]
+      ].map(a => `<div class=card><div class=small>${a[0]}</div><h2>${a[1]}</h2></div>`).join('')}
+    </div>
+    <h2>Recent expeditions</h2>
+    ${S.history.map(h => `<div class=card style="margin-bottom:8px"><b>${names[h.i] || 'Realm'}</b> · ${h.result} · ${h.acc}% accuracy · ${h.score} points</div>`).join('') || '<div class=card>No expeditions yet.</div>'}
+    ${DEBUG ? '<p><button onclick=reset()>Reset developer progress</button></p>' : ''}
+  `);
+}
+
+// ============================================================
+// BATTLE & PROGRESSION
+// ============================================================
+function shuffle(a) { return a.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(x => x[1]); }
+
+function start(i, endless) {
+  if (i > S.unlocked && !DEBUG) return;
+  R = {
+    i, endless, room:1, level:1, xp:0,
+    max:10 + S.up[0] * 2, hp:10 + S.up[0] * 2,
+    good:0, bad:0, streak:0, best:0, gold:0, score:0,
+    done:false, deck:[], locked:false, buff:0
+  };
+  dungeon();
+  explore();
+}
+
+function nextQ() {
+  if (!R.deck.length) {
+    R.deck = shuffle(R.i === names.length - 1 ? BANK.flat() : BANK[R.i]);
+  }
+  R.q = R.deck.pop();
+  R.opts = shuffle(R.q.slice(1));
+  R.locked = false;
+}
+
+function render() {
+  let r = R;
+  page('battle', `
+    <div class=row>
+      <h2>${names[r.i]} · Depth ${r.floor}</h2>
+      <b class=gold><img class=sprite-img src="${SPR.iconURL('coin',18)}" width=18 height=18> ${r.gold} · Streak: ${r.streak}</b>
+    </div>
+    <div class=stage><canvas id=arena width=900 height=300></canvas></div>
+    <div class=row style="margin:10px 0">
+      <div style="flex:1">Hero Lv. ${r.level} · ${r.hp}/${r.max}<div class=bar><i style="width:${100*r.hp/r.max}%;background:#4bd391"></i></div></div>
+      <div style="flex:1">${r.boss ? 'BOSS: ' : ''}${monsters[r.i]} ${r.ehp}/${r.eMax}<div class=bar><i style="width:${100*r.ehp/r.eMax}%"></i></div></div>
+    </div>
+    <div class=card>
+      ${DEBUG ? `<div style="margin-bottom:8px">${godButton()} <span class=small>Debug Enter: instant victory</span></div>` : ''}
+      <h3>${r.q[0]}</h3>
+      <div class=answers>
+        ${r.opts.map((a, i) => `<button onclick=answer(${i}) ${r.locked ? 'disabled' : ''}><b>${i + 1}.</b> ${a}</button>`).join('')}
+      </div>
+      <div id=feedback aria-live=polite>${r.feedback || ''}</div>
+      ${r.locked ? '<button class=rainbow onclick=advance()>Continue →</button>' : ''}
+    </div>
+  `);
+}
+
+function answer(i) {
+  let r = R;
+  if (!r || r.locked || r.done) return;
+  r.locked = true;
+  let ok = r.opts[i] === r.q[1];
+  tone(ok);
+  if (ok) {
+    r.good++; r.streak++; r.best = Math.max(r.best, r.streak);
+    let dmg = r.level + 1 + Math.max(S.gear, r.items.weapon?.value || 0) + S.up[1] + (r.buff || 0) + (r.streak % 5 === 0 ? 1 : 0);
+    r.ehp = Math.max(0, r.ehp - dmg);
+    r.score += 100 + r.streak * 5;
+    r.feedback = `<b class=good>Correct! ${dmg} damage!</b>`;
+    enemyHit = performance.now();
+    burst(675, 165, '#ffd36a');
+  } else {
+    r.bad++; r.streak = 0;
+    r.feedback = `<b class=bad>Attack missed! Correct answer: ${r.q[1]}.</b>`;
+  }
+  if (r.ehp > 0) {
+    let damage = Math.max(1, (r.boss ? 2 : 1) + Math.floor((r.floor - 1) / 2) - (r.items.armor?.value || 0));
+    if (DEBUG && godMode) damage = 0;
+    r.hp = Math.max(0, r.hp - damage);
+    r.feedback += `<p class=bad style="margin:6px 0 0">Enemy retaliates! −${damage} HP</p>`;
+    hit = performance.now();
+    burst(225, 165, '#ff6578');
+  }
+  render();
+}
+
+function xpGoal(l) { return [0, 0, 5, 15, 30, 50, 80][l] ?? (80 + 40 * (l - 6) + 10 * (l - 6) * (l - 7)); }
+function hpBase(l) { return [0, 10, 13, 16, 20, 24, 29][l] ?? (29 + 5 * (l - 6)); }
+function earn(n) { R.gold += n; S.gold += n; save(); }
+
+function advance() {
+  let r = R;
+  if (!r || !r.locked || screen !== 'battle') return;
+  if (!r.hp) return finish(false);
+  if (!r.ehp) {
+    let coins = r.boss ? 15 : 3 + r.floor - 1;
+    let xp = r.boss ? 5 : 1 + Math.floor((r.floor - 1) / 2);
+    let old = r.level, oldMax = r.max;
+    earn(coins);
+    r.xp += xp;
+    while (r.xp >= xpGoal(r.level + 1)) r.level++;
+    r.max = hpBase(r.level) + S.up[0] * 2;
+    r.hp = Math.min(r.max, r.hp + r.max - oldMax + S.up[2] + (r.items.accessory?.value || 0));
+    r.mob.dead = true;
+    r.d.kills++;
+    r.room++;
+    r.buff = 0;
+    let leveled = r.level > old;
+    if (leveled) { tone(); setTimeout(() => tone(), 180); }
+    page('reward', `
+      <div class=hero>
+        <h2>Victory!</h2>
+        <p>${r.boss ? 'Staircase Guardian' : monsters[r.i]} defeated</p>
+        <h2 class=gold>+${coins} coins · +${xp} XP</h2>
+        ${leveled ? `<h1 class=rainbow>LEVEL UP! ${old} → ${r.level}</h1><p>Max HP ${oldMax} → ${r.max} · Base attack ${old + 1} → ${r.level + 1}</p>` : ''}
+        <p>Level ${r.level} · ${r.xp} / ${xpGoal(r.level + 1)} XP</p>
+        <div class=bar style="max-width:420px;margin:10px auto 18px"><i style="width:${100*(r.xp-xpGoal(r.level))/(xpGoal(r.level+1)-xpGoal(r.level))}%"></i></div>
+        <button class=rainbow onclick=explore()>Continue exploring</button>
+      </div>
+    `);
+    return;
+  }
+  nextQ();
+  r.feedback = '';
+  render();
+}
+
+function finish(win) {
+  let r = R;
+  r.done = true;
+  let acc = Math.round(100 * r.good / Math.max(1, r.good + r.bad));
+  let rank = win
+    ? (acc === 100 ? 4 : acc >= 90 ? 3 : acc >= 75 ? 2 : 1)
+    : r.endless ? (r.room >= 30 ? 4 : r.room >= 20 ? 3 : r.room >= 10 ? 2 : r.room >= 5 ? 1 : 0) : 0;
+  let unlockedNext = false;
+  if (win) earn(50);
+  S.good += r.good; S.bad += r.bad; S.best = Math.max(S.best, r.best);
+  if (win) {
+    S.wins++;
+    if (!r.endless && r.i + 1 > S.unlocked && r.i + 1 < names.length) {
+      S.unlocked = r.i + 1;
+      unlockedNext = true;
+    }
+  }
+  if (!r.endless && win) {
+    S.records[r.i] = {
+      rank: Math.max(rank, S.records[r.i]?.rank || 0),
+      score: Math.max(r.score, S.records[r.i]?.score || 0)
+    };
+  }
+  S.history.unshift({i: r.i, result: win ? 'Victory' : 'Depth ' + r.floor, acc, score: r.score, level: r.level});
+  S.history = S.history.slice(0, 20);
+  page('result', `
+    <div class=hero>
+      <h2>${win ? 'Dungeon conquered!' : 'Expedition ended'}</h2>
+      ${stars(rank)}
+      ${unlockedNext ? `<p class=good style="font-size:18px;font-weight:700">New Realm Unlocked: ${names[r.i + 1]}!</p>` : ''}
+      <h2>${acc}% accuracy</h2>
+      <p>${r.good} correct · ${r.bad} mistakes · ${r.best} best streak</p>
+      <p class=gold><img class=sprite-img src="${SPR.iconURL('coin',18)}" width=18 height=18> ${r.gold} gold · ${r.score} points</p>
+      <p style="margin-top:16px">
+        <button class=rainbow onclick=campaign()>Choose dungeon</button>
+        <button onclick=start(${r.i},${r.endless})>Replay</button>
+      </p>
+    </div>
+  `);
+}
+
+// ============================================================
+// 2D BATTLE & THUMBNAIL SCENE RENDERER
+// ============================================================
+function scene(c, w, h, i, t, actors, locked=false) {
+  c.imageSmoothingEnabled = false;
+  let g = c.createLinearGradient(0, 0, 0, h);
+  g.addColorStop(0, '#0e1326');
+  g.addColorStop(.62, colors[i]);
+  g.addColorStop(1, '#141928');
+  c.fillStyle = g;
+  c.fillRect(0, 0, w, h);
+
+  // Pixel stars
+  for (let j = 0; j < 18; j++) {
+    let x = (j * 83 + 19) % w, y = (j * 37 + 7) % Math.floor(h * .55);
+    c.fillStyle = '#fff4c5';
+    c.globalAlpha = .25 + .2 * Math.sin(t / 550 + j);
+    c.fillRect(x, y, 3, 3);
+  }
+  c.globalAlpha = 1;
+
+  // Biome-specific 2D pixel backdrop landmarks
+  c.fillStyle = 'rgba(12,16,30,0.65)';
+  for (let j = 0; j < 8; j++) {
+    let bx = Math.floor(j * w / 7);
+    if (i === 0) { // Woods trees
+      c.fillRect(bx - 6, h*.5, 12, h*.3);
+      c.fillRect(bx - 22, h*.35, 44, h*.22);
+      c.fillRect(bx - 14, h*.22, 28, h*.18);
+    } else if (i === 1) { // Crypt tombstones
+      c.fillRect(bx - 12, h*.48, 24, h*.32);
+      c.fillRect(bx - 8, h*.42, 16, 10);
+    } else if (i === 2) { // Ruins pillars
+      c.fillRect(bx - 10, h*.25 + (j%2)*14, 20, h*.55);
+      c.fillRect(bx - 14, h*.23 + (j%2)*14, 28, 6);
+    } else if (i === 3) { // Crystal spires
+      c.beginPath();
+      c.moveTo(bx - 16, h*.78); c.lineTo(bx, h*(.18 + (j%3)*.1)); c.lineTo(bx + 16, h*.78);
+      c.fill();
+    } else if (i === 4 || i === 6) { // Library / Hall of Wisdom arches & shelves
+      c.fillRect(bx - 18, h*.24, 36, h*.54);
+      c.fillStyle = 'rgba(255,215,120,0.16)';
+      c.fillRect(bx - 12, h*.32, 24, 5);
+      c.fillRect(bx - 12, h*.46, 24, 5);
+      c.fillStyle = 'rgba(12,16,30,0.65)';
+    } else { // Peaks / Keep
+      c.beginPath();
+      c.moveTo(bx - w/9, h*.78); c.lineTo(bx, h*(.18 + (j%3)*.12)); c.lineTo(bx + w/9, h*.78);
+      c.fill();
+    }
+  }
+
+  // Stone floor
+  c.fillStyle = '#253145';
+  c.fillRect(0, Math.floor(h * .76), w, Math.ceil(h * .24));
+  c.fillStyle = '#33425c';
+  c.fillRect(0, Math.floor(h * .76), w, 4);
+  for (let j = 0; j < 12; j++) {
+    c.strokeStyle = 'rgba(255,255,255,0.08)';
+    c.strokeRect(j * w / 12, h * .76, w / 12, h * .12);
+  }
+
+  if (!actors) {
+    // Thumbnail mini monster preview
+    SPR.drawMonster(c, w * 0.72, h * 0.85, t, i, false, 0.55);
+    if (locked) {
+      c.fillStyle = 'rgba(8,10,18,0.58)';
+      c.fillRect(0, 0, w, h);
+    }
+    return;
+  }
+
+  let y = h * .82;
+  const heroArmor = R.items?.armor?.value || 1;
+  const heroWep = Math.max(S.gear, R.items?.weapon?.value || 0);
+  SPR.drawHero(c, w * .25, y, t, 1.3, heroWep, heroArmor, t - hit < 220, t - enemyHit < 220);
+  SPR.drawMonster(c, w * .75, y, t, i, R.boss, 1.3, t - enemyHit < 180);
+
+  for (let p of particles) {
+    let a = (t - p.t) / 500;
+    if (a < 0 || a > 1) continue;
+    c.globalAlpha = 1 - a;
+    c.fillStyle = p.c;
+    let sz = Math.max(2, Math.round(6 * (1 - a)));
+    c.fillRect(Math.round(p.x + p.dx * a), Math.round(p.y + p.dy * a), sz, sz);
+  }
+  c.globalAlpha = 1;
+  particles = particles.filter(p => t - p.t < 500);
+}
+
+function burst(x, y, col) {
+  for (let i = 0; i < 24; i++) {
+    particles.push({x, y, dx:(Math.random() - .5) * 160, dy:(Math.random() - .5) * 160, t:performance.now(), c:col});
+  }
+}
+
+function frame(t) {
+  if (screen === 'explore' && R) exploreTick(t);
+  let a = $('arena');
+  if (a && R) scene(a.getContext('2d'), 900, 300, R.i, t, true);
+  let tb = $('titleBanner');
+  if (tb && screen === 'home') SPR.drawTitleBanner(tb, t);
+  requestAnimationFrame(frame);
+}
+
+// ============================================================
+// DUNGEON GENERATOR (With Sealed Treasure Vault Rooms!)
+// Grid values: 0 = wall, 1 = main dungeon floor, 2 = vault room floor
+// ============================================================
+const DW = 61, DH = 45, TS = 40, VW = 19, VH = 13, dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+let modal = false;
+
+function dungeon() {
+  let r = R;
+  r.floor ||= 1;
+  r.items ||= {weapon:null, armor:null, accessory:null, potions:[], bag:[]};
+  let d = r.d = {
+    grid: Array.from({length: DH}, () => Array(DW).fill(0)),
+    mobs:[], chests:[], traps:[], doors:[], keys:[],
+    seen: new Set(), keyCount:0, kills:0, x:1, y:1, turn:0
+  };
+
+  // 1. Carve primary maze
+  let stack = [[1, 1]];
+  d.grid[1][1] = 1;
+  while (stack.length) {
+    let [x, y] = stack.at(-1);
+    let options = shuffle(dirs).filter(([a, b]) =>
+      x + 2*a > 0 && x + 2*a < DW - 1 &&
+      y + 2*b > 0 && y + 2*b < DH - 1 &&
+      !d.grid[y + 2*b][x + 2*a]
+    );
+    if (!options.length) { stack.pop(); continue; }
+    let [a, b] = options[0];
+    d.grid[y + b][x + a] = d.grid[y + 2*b][x + 2*a] = 1;
+    stack.push([x + 2*a, y + 2*b]);
+  }
+
+  // 2. Carve open chambers (leave space for sealed vault rooms!)
+  for (let j = 0; j < 14; j++) {
+    let rx = 3 + Math.floor(Math.random() * (DW - 12));
+    let ry = 3 + Math.floor(Math.random() * (DH - 11));
+    for (let b = ry; b < ry + 5; b++)
+      for (let a = rx; a < rx + 6; a++) d.grid[b][a] = 1;
+  }
+
+  // 3. BFS from (1,1) to find distances across main dungeon
+  let dist = new Map([['1,1', 0]]), q = [[1, 1]];
+  for (let j = 0; j < q.length; j++) {
+    let [x, y] = q[j];
+    for (let [a, b] of dirs) {
+      let X = x + a, Y = y + b, k = X + ',' + Y;
+      if (d.grid[Y]?.[X] === 1 && !dist.has(k)) {
+        dist.set(k, dist.get(x + ',' + y) + 1);
+        q.push([X, Y]);
+      }
+    }
+  }
+
+  // 4. Place Staircase, Guardian Boss, and Guardian Chest
+  let roomy = (a, b) => [-1, 0, 1].every(j => [-1, 0, 1].every(i => d.grid[b + j]?.[a + i] === 1));
+  let [sx, sy] = q.filter(([a, b]) => roomy(a, b)).at(-1) || q.at(-1);
+  d.stair = {x: sx, y: sy};
+  d.mobs.push({x: sx, y: sy, boss: true, final: true});
+  let br = Math.random(), bk = br < .65 ? 2 : br < .88 ? 3 : br < .99 ? 5 : 6;
+  d.chests.push({x: sx, y: sy, kind: bk, open: false, guardian: true});
+
+  // 5. Carve 4 Sealed Treasure Vault Rooms (each with 1 locked door & 1 guaranteed chest inside!)
+  let vaultCount = 0, targetVaults = 4;
+  // Scan randomized 3x3 candidate pockets off main corridors
+  let candidates = [];
+  for (let y = 3; y < DH - 6; y++) {
+    for (let x = 3; x < DW - 6; x++) {
+      candidates.push([x, y]);
+    }
+  }
+  candidates = shuffle(candidates);
+  const usedVaultSpots = new Set();
+
+  for (let [vx, vy] of candidates) {
+    if (vaultCount >= targetVaults) break;
+    // Need a 3x3 interior (vx..vx+2, vy..vy+2) surrounded by a 1-tile wall ring where ALL tiles are wall (0)
+    let allWall = true;
+    for (let b = vy - 1; b <= vy + 3 && allWall; b++) {
+      for (let a = vx - 1; a <= vx + 3; a++) {
+        if (d.grid[b]?.[a] !== 0) { allWall = false; break; }
+      }
+    }
+    if (!allWall) continue;
+
+    // Look for a 1-tile doorway on the wall ring that connects directly to a main floor tile (1)
+    let doorOpts = [
+      {dx: vx + 1, dy: vy - 1, outX: vx + 1, outY: vy - 2}, // North
+      {dx: vx + 1, dy: vy + 3, outX: vx + 1, outY: vy + 4}, // South
+      {dx: vx - 1, dy: vy + 1, outX: vx - 2, outY: vy + 1}, // West
+      {dx: vx + 3, dy: vy + 1, outX: vx + 4, outY: vy + 1}  // East
+    ].filter(o =>
+      d.grid[o.outY]?.[o.outX] === 1 &&
+      dist.has(o.outX + ',' + o.outY) &&
+      (o.outX !== sx || o.outY !== sy) &&
+      !usedVaultSpots.has(o.outX + ',' + o.outY)
+    );
+    if (!doorOpts.length) continue;
+
+    let chosen = doorOpts[0];
+    // Carve 3x3 vault interior as vault floor (2)
+    for (let b = vy; b <= vy + 2; b++)
+      for (let a = vx; a <= vx + 2; a++) d.grid[b][a] = 2;
+    // Carve doorway & place locked door
+    d.grid[chosen.dy][chosen.dx] = 1;
+    d.doors.push({x: chosen.dx, y: chosen.dy, open: false});
+    usedVaultSpots.add(chosen.outX + ',' + chosen.outY);
+    // ALWAYS place a high-value treasure chest inside the vault room
+    let vr = Math.random();
+    let vKind = vr < .28 ? 1 : vr < .52 ? 2 : vr < .74 ? 3 : vr < .92 ? 5 : 6;
+    d.chests.push({x: vx + 1, y: vy + 1, kind: vKind, open: false, vault: true});
+    vaultCount++;
+  }
+
+  // Fallback: if random maze was too dense and fewer than 2 vaults fit, convert a dead-end room pocket
+  if (vaultCount < 2) {
+    let deadEnds = shuffle(q.filter(([a, b]) =>
+      dist.get(a + ',' + b) > 6 && (a !== sx || b !== sy) &&
+      dirs.filter(([u, v]) => d.grid[b + v]?.[a + u] === 1).length === 1
+    ));
+    for (let [ex, ey] of deadEnds) {
+      if (vaultCount >= 3) break;
+      let [nx, ny] = dirs.map(([u, v]) => [ex + u, ey + v]).find(([X, Y]) => d.grid[Y]?.[X] === 1);
+      // Only lock if nx,ny isn't already a door/stair/start
+      if ((nx === 1 && ny === 1) || (nx === sx && ny === sy) || closedDoor(d, nx, ny)) continue;
+      // Check removing nx,ny doesn't block stair
+      d.doors.push({x: nx, y: ny, open: false});
+      if (!reachableMain(d).has(sx + ',' + sy)) { d.doors.pop(); continue; }
+      d.grid[ey][ex] = 2;
+      d.chests.push({x: ex, y: ey, kind: 1 + Math.floor(Math.random() * 5), open: false, vault: true});
+      vaultCount++;
+    }
+  }
+
+  // 6. Compute strictly reachable main-dungeon spots (without opening any locked doors)
+  let access = reachableMain(d);
+  let spots = shuffle(q.filter(([a, b]) =>
+    access.has(a + ',' + b) &&
+    dist.get(a + ',' + b) > 7 &&
+    (a !== sx || b !== sy) &&
+    !closedDoor(d, a, b) &&
+    !d.chests.some(c => c.x === a && c.y === b)
+  ));
+
+  function place(arr, extra) {
+    if (!spots.length) return;
+    let [x, y] = spots.pop();
+    arr.push({x, y, ...extra});
+  }
+
+  // Place 1 key per locked vault room in reachable main-dungeon areas
+  for (let j = 0; j < d.doors.length; j++) place(d.keys, {taken: false});
+  // Place wandering monsters
+  for (let j = 0; j < 22; j++) place(d.mobs, {boss: false});
+  // Place a few open-floor chests
+  for (let j = 0; j < 4; j++) {
+    let roll = Math.random() * 100, weights = [45, 18, 12, 8, 14, 2.5, .5], k = 0;
+    while (k < 7 && roll >= weights[k]) roll -= weights[k++];
+    place(d.chests, {kind: Math.min(k, 6), open: false});
+  }
+  // Place traps
+  for (let j = 0; j < 22; j++) place(d.traps, {kind: j % 3, used: false});
+}
+
+function reachableMain(d) {
+  let seen = new Set(['1,1']), queue = [[1, 1]];
+  for (let j = 0; j < queue.length; j++) {
+    let [a, b] = queue[j];
+    for (let [u, v] of dirs) {
+      let X = a + u, Y = b + v, K = X + ',' + Y;
+      if (walkable(d, X, Y) && !closedDoor(d, X, Y) && !seen.has(K)) {
+        seen.add(K); queue.push([X, Y]);
+      }
+    }
+  }
+  return seen;
+}
+function closedDoor(d, x, y) { return d.doors.find(o => !o.open && o.x === x && o.y === y); }
+function walkable(d, x, y) { return !!d.grid[y]?.[x]; }
+
+// ============================================================
+// EXPLORATION, INVENTORY & POPUPS
+// ============================================================
+const kinds = ['Wooden','Blue','Silver','Purple','Green','Golden','Rainbow'];
+const chestColors = ['#a97543','#4389d4','#929eac','#a05bd8','#42aa68','#e8b83f','#ef75d9'];
+
+function explore() {
+  modal = false; R.feedback = '';
+  page('explore', `
+    <div class=row>
+      <h2>${names[R.i]} · Depth ${R.floor}${R.endless ? ' (Endless)' : ' / 3'}</h2>
+      <b id=exploreHUD></b>
+      <div style="display:flex;gap:8px">
+        <button onclick=pack()>Inventory (I)</button>
+        ${godButton()}
+      </div>
+    </div>
+    <div class=stage style="position:relative">
+      <canvas id=minimap width=220 height=180 style="position:absolute;right:8px;top:8px;width:min(28%,220px);height:auto;z-index:2;border:2px solid #b29a65;background:#080a10;pointer-events:none;border-radius:6px"></canvas>
+      <canvas id=maze width=${VW*TS} height=${VH*TS} style="width:100%;max-height:70vh;object-fit:contain"></canvas>
+    </div>
+    <div class=card style="margin-top:10px">
+      <div class=small>Hold or tap WASD / Arrows to move · Space: wait · I: inventory · Unlock doors with keys to claim vault chests!</div>
+      <div id=loot style="margin-top:6px;font-weight:600;color:#ffd36a;min-height:22px"></div>
+      <div class=dpad>
+        <div></div>
+        <button onpointerdown="startHold('w')" onpointerup="stopHold('w')" onpointerleave="stopHold('w')">▲</button>
+        <div></div>
+        <button onpointerdown="startHold('a')" onpointerup="stopHold('a')" onpointerleave="stopHold('a')">◀</button>
+        <button onpointerdown="startHold('s')" onpointerup="stopHold('s')" onpointerleave="stopHold('s')">▼</button>
+        <button onpointerdown="startHold('d')" onpointerup="stopHold('d')" onpointerleave="stopHold('d')">▶</button>
+      </div>
+    </div>
+    <div id=overlay hidden style="position:fixed;inset:0;background:#000b;z-index:99;display:grid;place-items:center;padding:20px">
+      <div class=card id=modalBody style="width:min(620px,95vw);max-height:85vh;overflow:auto;background:#1e2538"></div>
+    </div>
+  `);
+  $('overlay').style.display = 'none';
+  exploreTick(performance.now());
+}
+
+function popup(html) {
+  clearHeldKeys();
+  modal = true;
+  $('overlay').hidden = false;
+  $('overlay').style.display = 'grid';
+  $('modalBody').innerHTML = html;
+}
+function closePop() {
+  modal = false;
+  $('overlay').hidden = true;
+  $('overlay').style.display = 'none';
+  exploreTick(performance.now());
+}
+
+let pending = null, selected = -1;
+const BW = 8, BH = 5, slots = ['weapon','armor','accessory'];
+function bag() { return R.items.bag ||= []; }
+function fits(it, x, y, ignore=-1) {
+  return x >= 0 && y >= 0 && x + it.w <= BW && y + it.h <= BH &&
+    !bag().some((b, i) => i !== ignore && x < b.x + b.w && x + it.w > b.x && y < b.y + b.h && y + it.h > b.y);
+}
+function put(it) {
+  for (let y = 0; y < BH; y++)
+    for (let x = 0; x < BW; x++)
+      if (fits(it, x, y)) { bag().push({...it, x, y}); return true; }
+  return false;
+}
+
+function reward(ch) {
+  let k = ch.kind;
+  let tier = k === 6 ? 5 : k === 5 ? 3 : 1 + Math.floor(Math.random() * 2);
+  let type = k === 1 ? 'weapon' : k === 2 ? 'armor' : k === 3 ? 'accessory' : k >= 5 ? slots[Math.floor(Math.random() * 3)] : 'potion';
+  let gold = 2 + tier * 2;
+  earn(gold);
+  let iNames = {
+    weapon: ['Iron sword','Runic blade','Sunsteel sword','Star blade','Prismatic sword'],
+    armor: ['Leather vest','Iron mail','Sunsteel plate','Star armor','Prismatic armor'],
+    accessory: ['Copper ring','Moon charm','Sun amulet','Star pendant','Prismatic ring']
+  };
+  let item = {
+    type,
+    name: type === 'potion' ? (k === 4 && Math.random() < .5 ? 'Power potion' : 'Healing potion') : iNames[type][tier - 1],
+    value: tier,
+    w: type === 'armor' ? 2 : 1,
+    h: type === 'weapon' ? 3 : type === 'armor' ? 2 : 1
+  };
+  ch.open = true;
+  pending = put(item) ? null : item;
+  tone();
+  popup(`
+    <h2 style="color:${chestColors[k]}">${ch.vault ? 'Vault ' : ''}${kinds[k]} Chest</h2>
+    <p class=gold>+${gold} coins</p>
+    <div style="display:flex;align-items:center;gap:12px;margin:10px 0">
+      <img class=sprite-img src="${SPR.itemURL(item, 56)}" width=56 height=56 alt="">
+      <div><h3 style="margin:0">${item.name}</h3><div class=small>${describe(item)}</div></div>
+    </div>
+    ${pending ? '<p class=bad>Backpack full! Make room or leave the item.</p><button onclick=showPack()>Manage backpack</button> ' : '<p class=small>Added to backpack. Open Inventory (I) to equip.</p>'}
+    <button class=rainbow onclick=leaveLoot()>${pending ? 'Leave item' : 'Continue'}</button>
+  `);
+}
+
+function leaveLoot() { pending = null; selected = -1; closePop(); enemyTurn(); }
+function describe(it) {
+  return it.type === 'potion'
+    ? (it.name === 'Healing potion' ? 'Restore 5 HP' : '+2 attack next battle')
+    : '+' + it.value + ' ' + ({weapon:'attack', armor:'defense', accessory:'healing after battle'}[it.type]);
+}
+function pack() { if (modal) return; selected = -1; showPack(); }
+
+function showPack() {
+  let a = R.items, b = bag(), it = b[selected];
+  popup(`
+    <div class=inv>
+      <h2 style="margin-top:0">Equipment</h2>
+      <div class=paper>
+        <canvas id=paperHero width=132 height=132 class=paper-hero></canvas>
+        ${slots.map(k => `
+          <button class="slot ${k}" onclick=unequip('${k}')>
+            ${a[k] ? `<img class=sprite-img src="${SPR.itemURL(a[k], 32)}" width=32 height=32>` : `<span class=small style="opacity:.6">${k.toUpperCase()}</span>`}
+            <small>${a[k]?.name || 'empty'}</small>
+            ${a[k] ? `<small class=gold>${describe(a[k])}</small>` : ''}
+          </button>
+        `).join('')}
+      </div>
+      <h3>Backpack · ${b.reduce((n, i) => n + i.w * i.h, 0)}/40</h3>
+      <div class=bag>
+        ${Array.from({length: 40}, (_, i) => `<button class=cell style="grid-column:${i%8+1};grid-row:${Math.floor(i/8)+1}" onclick=relocate(${i%8},${Math.floor(i/8)})></button>`).join('')}
+        ${b.map((i, j) => `
+          <button title="${i.name}" class="item ${j === selected ? 'chosen' : ''}"
+            style="grid-column:${i.x+1}/span ${i.w};grid-row:${i.y+1}/span ${i.h}"
+            onclick=selectItem(${j}) ondblclick=quickEquip(${j})>
+            <img class=sprite-img src="${SPR.itemURL(i, 28)}" width=28 height=28 alt="">
+            <small>${i.name}</small>
+          </button>
+        `).join('')}
+      </div>
+      <div style="margin-top:10px">
+        ${it ? `<p><b>${it.name}</b> · ${describe(it)} · ${it.w}×${it.h}</p><button onclick=useItem()>${it.type === 'potion' ? 'Drink' : 'Equip'}</button> <button onclick=discard()>Discard</button> <span class=small>Click an empty square to move.</span>` : '<p class=small>Select an item to equip, drink, move, or discard. Double-click gear to quick-equip.</p>'}
+        ${pending ? `<p>Waiting loot: <b>${pending.name}</b></p><button onclick=takePending()>Collect</button> <button onclick=leaveLoot()>Leave loot</button>` : '<p><button onclick=closePop()>Close</button></p>'}
+        <p id=invmsg class=bad></p>
+      </div>
+    </div>
+  `);
+  const ph = $('paperHero');
+  if (ph) {
+    const g = ph.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    SPR.drawHero(g, 66, 118, performance.now(), 0.9, Math.max(S.gear, a.weapon?.value || 0), a.armor?.value || 1);
+  }
+}
+
+let lastItem = -1, lastItemTime = 0;
+function selectItem(i) {
+  selected = i;
+  let now = performance.now();
+  if (lastItem === i && now - lastItemTime < 350 && bag()[i]?.type !== 'potion') {
+    lastItem = -1; useItem(); return;
+  }
+  lastItem = i; lastItemTime = now; showPack();
+}
+function quickEquip(i) { if (bag()[i]?.type === 'potion') return; selected = i; useItem(); }
+function relocate(x, y) { let it = bag()[selected]; if (it && fits(it, x, y, selected)) { it.x = x; it.y = y; showPack(); } }
+function discard() { if (bag()[selected]) bag().splice(selected, 1); selected = -1; showPack(); }
+function useItem() {
+  let b = bag(), it = b[selected];
+  if (!it) return;
+  if (it.type === 'potion') {
+    if (it.name === 'Healing potion') R.hp = Math.min(R.max, R.hp + 5);
+    else R.buff = 2;
+    b.splice(selected, 1);
+  } else {
+    let old = R.items[it.type];
+    b.splice(selected, 1);
+    if (old && !put(old)) {
+      b.splice(selected, 0, it);
+      $('invmsg').textContent = 'No room for removed equipment.';
+      return;
+    }
+    R.items[it.type] = it;
+  }
+  selected = -1; showPack();
+}
+function unequip(k) {
+  let it = R.items[k];
+  if (!it) return;
+  if (!put(it)) { $('invmsg').textContent = 'Backpack full.'; return; }
+  R.items[k] = null; showPack();
+}
+function takePending() {
+  if (pending && put(pending)) { pending = null; leaveLoot(); }
+  else $('invmsg').textContent = 'Not enough space.';
+}
+
+function trapFlash(msg) {
+  let el = document.createElement('div');
+  el.className = 'trapflash';
+  el.innerHTML = '<strong>' + msg + '</strong>';
+  document.body.append(el);
+  setTimeout(() => el.remove(), 1600);
+}
+
+function encounter(m) {
+  clearHeldKeys();
+  let r = R;
+  r.mob = m;
+  r.boss = m.boss;
+  r.eMax = (m.boss ? 12 : 5) + r.i * 2 + (r.floor - 1) * 3;
+  r.ehp = r.eMax;
+  nextQ();
+  render();
+}
+
+function enemyTurn() {
+  if (screen !== 'explore' || modal) return;
+  let d = R.d;
+  for (let m of d.mobs) {
+    if (m.dead || m.final) continue;
+    let opts = shuffle(dirs).filter(([a, b]) =>
+      d.grid[m.y + b]?.[m.x + a] === 1 && // Mobs stay out of vault rooms
+      !closedDoor(d, m.x + a, m.y + b) &&
+      !d.mobs.some(n => !n.dead && n.x === m.x + a && n.y === m.y + b) &&
+      !d.chests.some(n => !n.open && n.x === m.x + a && n.y === m.y + b) &&
+      !(d.stair.x === m.x + a && d.stair.y === m.y + b)
+    );
+    if (Math.abs(m.x - d.x) + Math.abs(m.y - d.y) < 7) {
+      opts.sort((a, b) =>
+        (Math.abs(m.x + a[0] - d.x) + Math.abs(m.y + a[1] - d.y)) -
+        (Math.abs(m.x + b[0] - d.x) + Math.abs(m.y + b[1] - d.y))
+      );
+    }
+    if (opts.length) { m.x += opts[0][0]; m.y += opts[0][1]; }
+    if (m.x === d.x && m.y === d.y) { encounter(m); return; }
+  }
+  exploreTick(performance.now());
+}
+
+function move(a, b) {
+  if (modal || screen !== 'explore') return;
+  let r = R, d = r.d, x = d.x + a, y = d.y + b;
+  if (!walkable(d, x, y)) return;
+  let door = closedDoor(d, x, y);
+  if (door) {
+    if (!d.keyCount) {
+      $('loot').textContent = 'Locked vault door — find a dungeon key!';
+      clearHeldKeys();
+      return;
+    }
+    d.keyCount--;
+    door.open = true;
+    $('loot').textContent = 'Vault door unlocked! Claim the treasure inside!';
+    tone();
+  }
+  d.x = x; d.y = y; d.turn++;
+
+  let m = d.mobs.find(m => !m.dead && m.x === x && m.y === y);
+  if (m) { encounter(m); return; }
+
+  if (x === d.stair.x && y === d.stair.y) {
+    let prize = d.chests.find(c => c.guardian && !c.open);
+    if (prize) { reward(prize); return; }
+    popup(`
+      <h2>Staircase Discovered</h2>
+      <p>${!R.endless && R.floor >= 3 ? 'You defeated the final guardian! Claim victory for this realm?' : `Descend to Depth ${R.floor + 1}?`}</p>
+      <button class=rainbow onclick=descend()>${!R.endless && R.floor >= 3 ? 'Conquer Realm!' : 'Descend'}</button>
+      <button onclick=closePop()>Stay</button>
+    `);
+    return;
+  }
+
+  let ch = d.chests.find(c => !c.open && c.x === x && c.y === y);
+  if (ch) { reward(ch); return; }
+
+  let ky = d.keys.find(k => !k.taken && k.x === x && k.y === y);
+  if (ky) {
+    ky.taken = true; d.keyCount++;
+    $('loot').textContent = 'Dungeon key collected! Use it on a locked vault door.';
+    tone();
+  }
+
+  let tr = (a || b) && d.traps.find(c => c.x === x && c.y === y);
+  if (tr) {
+    clearHeldKeys();
+    tr.used = true;
+    let damage = [1, 2, 3][tr.kind];
+    if (DEBUG && godMode) damage = 0;
+    r.hp = Math.max(0, r.hp - damage);
+    let msg = ['Spike trap','Poison dart','Pressure plate'][tr.kind] + '! −' + damage + ' HP';
+    trapFlash(msg); tone(false);
+    if (!r.hp) { finish(false); return; }
+    $('loot').textContent = msg;
+  }
+  enemyTurn();
+}
+
+function descend() {
+  if (!R.endless && R.floor >= 3) { finish(true); return; }
+  R.floor++;
+  dungeon();
+  explore();
+}
+
+function visible(d, x, y) {
+  let dx = x - d.x, dy = y - d.y, n = Math.max(Math.abs(dx), Math.abs(dy));
+  if (Math.hypot(dx, dy) > 6.5) return false;
+  for (let j = 1; j < n; j++) {
+    let tx = Math.round(d.x + dx * j / n), ty = Math.round(d.y + dy * j / n);
+    if (!walkable(d, tx, ty) || closedDoor(d, tx, ty)) return false;
+  }
+  return true;
+}
+
+function exploreTick(t = performance.now()) {
+  let r = R, d = r.d, c = $('maze');
+  if (!c) return;
+  let g = c.getContext('2d');
+  g.imageSmoothingEnabled = false;
+  let ox = d.x - Math.floor(VW / 2), oy = d.y - Math.floor(VH / 2);
+  g.fillStyle = '#05070d';
+  g.fillRect(0, 0, c.width, c.height);
+
+  for (let j = 0; j < VH; j++) {
+    for (let i = 0; i < VW; i++) {
+      let x = ox + i, y = oy + j;
+      if (x < 0 || y < 0 || x >= DW || y >= DH) continue;
+      let lit = visible(d, x, y), K = x + ',' + y;
+      if (lit) d.seen.add(K);
+      if (!d.seen.has(K)) continue;
+      let X = i * TS, Y = j * TS, tile = d.grid[y][x];
+      if (tile > 0) SPR.drawTileFloor(g, X, Y, x, y, tile === 2);
+      else SPR.drawTileWall(g, X, Y, r.i);
+
+      let ch = d.chests.find(c => c.x === x && c.y === y);
+      let m = d.mobs.find(m => !m.dead && m.x === x && m.y === y);
+      let tr = d.traps.find(tr => tr.used && tr.x === x && tr.y === y);
+
+      if (tr) SPR.drawTrap(g, X, Y, tr.kind);
+      if (d.stair.x === x && d.stair.y === y) SPR.drawStair(g, X, Y);
+      if (ch && (!ch.guardian || !m)) SPR.drawChest(g, X, Y, chestColors[ch.kind], ch.open);
+
+      let door = d.doors.find(o => o.x === x && o.y === y);
+      if (door) SPR.drawDoor(g, X, Y, door.open);
+
+      let ky = d.keys.find(k => !k.taken && k.x === x && k.y === y);
+      if (ky && lit) SPR.drawKeyProp(g, X, Y, t);
+
+      if (m && lit) {
+        m.revealed = true;
+        SPR.drawMonster(g, X + 20, Y + 35, t, r.i, m.boss, 0.28);
+      }
+      if (x === d.x && y === d.y) {
+        SPR.drawHero(g, X + 20, Y + 36, t, 0.30, Math.max(S.gear, r.items.weapon?.value || 0), r.items.armor?.value || 1);
+      }
+
+      g.fillStyle = `rgba(0,0,0,${lit ? Math.min(.52, Math.hypot(x - d.x, y - d.y) / 14) : .74})`;
+      g.fillRect(X, Y, TS, TS);
+    }
+  }
+  drawMini(d);
+  $('exploreHUD').textContent = `Lv ${r.level} · XP ${r.xp}/${xpGoal(r.level+1)} · ♥ ${r.hp}/${r.max} · Gold ${r.gold} · Keys ${d.keyCount} · Turns ${d.turn}`;
+}
+
+function drawMini(d) {
+  let c = $('minimap');
+  if (!c) return;
+  let g = c.getContext('2d'), size = 6, ox = d.x - 18, oy = d.y - 15;
+  g.fillStyle = '#080a10';
+  g.fillRect(0, 0, 220, 180);
+  for (let j = 0; j < 30; j++) {
+    for (let i = 0; i < 36; i++) {
+      let x = ox + i, y = oy + j;
+      if (!d.seen.has(x + ',' + y)) continue;
+      let tile = d.grid[y]?.[x] || 0;
+      g.fillStyle = tile === 2 ? '#a68746' : tile === 1 ? (visible(d, x, y) ? '#9a9da8' : '#505360') : '#222938';
+      g.fillRect(i * size, j * size, size, size);
+      if (closedDoor(d, x, y)) {
+        g.fillStyle = '#e89d38';
+        g.fillRect(i * size, j * size, size, size);
+      }
+    }
+  }
+  function dot(x, y, col) {
+    let a = (x - ox) * size, b = (y - oy) * size;
+    if (a < 0 || b < 0 || a >= 216 || b >= 180) return;
+    g.fillStyle = col; g.fillRect(a + 1, b + 1, 4, 4);
+  }
+  for (let m of d.mobs) if (m.revealed && !m.dead) dot(m.x, m.y, m.boss ? '#ff9b39' : '#ff5353');
+  for (let ch of d.chests) if (!ch.open && d.seen.has(ch.x + ',' + ch.y)) dot(ch.x, ch.y, chestColors[ch.kind]);
+  for (let ky of d.keys) if (!ky.taken && d.seen.has(ky.x + ',' + ky.y)) dot(ky.x, ky.y, '#ffe866');
+  if (d.seen.has(d.stair.x + ',' + d.stair.y)) dot(d.stair.x, d.stair.y, '#ffffff');
+  dot(d.x, d.y, '#64ffab');
+}
+
+// ============================================================
+// HOLD-TO-MOVE & KEYBOARD CONTROLS
+// ============================================================
+const dirMap = {
+  w:[0,-1], arrowup:[0,-1],
+  s:[0,1],  arrowdown:[0,1],
+  a:[-1,0], arrowleft:[-1,0],
+  d:[1,0],  arrowright:[1,0],
+  ' ':[0,0]
+};
+let heldKeys = [], holdTimer = null;
+
+function clearHeldKeys() {
+  heldKeys = [];
+  if (holdTimer) { clearInterval(holdTimer); holdTimer = null; }
+}
+function startHold(k) {
+  if (screen !== 'explore' || modal) return;
+  if (!dirMap[k]) return;
+  if (!heldKeys.includes(k)) {
+    heldKeys.push(k);
+    move(...dirMap[k]);
+  }
+  if (!holdTimer) {
+    holdTimer = setInterval(() => {
+      if (screen !== 'explore' || modal || !heldKeys.length) { clearHeldKeys(); return; }
+      const active = heldKeys[heldKeys.length - 1];
+      if (dirMap[active]) move(...dirMap[active]);
+    }, 145);
+  }
+}
+function stopHold(k) {
+  heldKeys = heldKeys.filter(x => x !== k);
+  if (!heldKeys.length && holdTimer) { clearInterval(holdTimer); holdTimer = null; }
+}
+
+window.addEventListener('blur', clearHeldKeys);
+
+let code = '';
+document.addEventListener('keydown', e => {
+  const k = e.key.toLowerCase();
+
+  // Debug cheat codes (ONLY active in Debug build)
+  if (DEBUG) {
+    code = (code + k).slice(-7);
+    if (code === 'jmcneal') { S.gold += 999999; save(); }
+    if (code === 'rosebud' && R && !R.done) { earn(999999); finish(true); }
+  }
+
+  if (screen === 'explore') {
+    if (dirMap[k]) {
+      e.preventDefault();
+      if (!e.repeat) startHold(k);
+      return;
+    }
+    if (k === 'i' && !modal) { pack(); return; }
+    if (k === 'escape' && modal) { closePop(); return; }
+  }
+
+  if (screen === 'reward' && e.key === 'Enter' && !e.repeat) {
+    e.preventDefault(); explore(); return;
+  }
+
+  if (screen === 'battle' && R) {
+    if (/^[1-4]$/.test(e.key)) { answer(+e.key - 1); return; }
+    if (e.key === 'Enter' && !e.repeat) {
+      e.preventDefault();
+      if (DEBUG && !R.locked) {
+        R.ehp = 0; R.locked = true; advance();
+      } else if (R.locked) {
+        advance();
+      }
+    }
+  }
+});
+
+document.addEventListener('keyup', e => {
+  const k = e.key.toLowerCase();
+  if (dirMap[k]) stopHold(k);
+});
+
+home();
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
